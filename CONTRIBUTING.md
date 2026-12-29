@@ -23,6 +23,7 @@ Reminders are off when the app runs this way, because macOS only allows notifica
 
 - Code comments are written in Indonesian. Yours may be in English.
 - Every text in the app lives in `Sources/SubscriptionCore/Strings.swift` and needs all five languages. If you are not sure about a translation, say so in the pull request.
+- `README.md` is the main version. If you change it, update the translations too (`README.id.md`, `README.ja.md`, `README.ko.md`, `README.zh-CN.md`), or say in the pull request that they still need it.
 - Bonbil is made for everyone, so please avoid technical words in the interface. Use general examples such as "Music", not brand names.
 - Bonbil stays offline: no accounts, analytics or network requests.
 - `@ViewState` is `@State` under another name. It lets the project build without Xcode.

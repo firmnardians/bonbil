@@ -10,6 +10,18 @@
 </p>
 
 <p align="center">
+  <strong>English</strong>
+  &nbsp;·&nbsp;
+  <a href="README.id.md">Bahasa Indonesia</a>
+  &nbsp;·&nbsp;
+  <a href="README.ja.md">日本語</a>
+  &nbsp;·&nbsp;
+  <a href="README.ko.md">한국어</a>
+  &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
 </p>
 
@@ -156,7 +168,7 @@ open build/Bonbil.app
 
 ## Contributing
 
-Bug reports, ideas and translation fixes are welcome. The Korean, Chinese and Japanese texts have not been checked by native speakers yet, so help there is especially useful. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, follow [SECURITY.md](SECURITY.md).
+Bug reports, ideas and translation fixes are welcome. The Korean, Chinese and Japanese texts, in the app and in the translated READMEs, have not been checked by native speakers yet, so help there is especially useful. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, follow [SECURITY.md](SECURITY.md).
 
 If Bonbil helps you, a star on this repository helps other people find it.
 
