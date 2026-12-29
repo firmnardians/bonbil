@@ -111,8 +111,8 @@ struct SubscriptionsView: View {
 /// Isi alamatnya di sini. Tombol dengan alamat kosong tidak ditampilkan.
 enum SupportLinks {
     static let donate: URL? = nil      // mis. URL(string: "https://saweria.co/nama")
-    static let repository: URL? = nil  // mis. URL(string: "https://github.com/nama/bonbil")
-    static let feedback: URL? = nil    // mis. URL(string: "https://github.com/nama/bonbil/issues")
+    static let repository = URL(string: "https://github.com/firmnardians/bonbil")
+    static let feedback = URL(string: "https://github.com/firmnardians/bonbil/issues")
 }
 
 struct SupportView: View {

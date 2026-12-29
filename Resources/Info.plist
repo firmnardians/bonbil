@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key><string>Bonbil</string>
-	<key>CFBundleIdentifier</key><string>local.mysubscription.app</string>
+	<key>CFBundleIdentifier</key><string>io.github.firmnardians.bonbil</string>
 	<key>CFBundleName</key><string>Bonbil</string>
 	<key>CFBundleDisplayName</key><string>Bonbil</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
