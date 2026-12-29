@@ -28,10 +28,21 @@ struct SnapshotTests {
         return store
     }
 
-    private func write(_ view: NSView, _ name: String, dark: Bool = false, wait: Double = 0.4) async throws {
-        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    /// Tampil seperti jendela yang sedang dipakai, supaya sakelar yang menyala tetap berwarna.
+    private final class ActiveWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+        @objc var hasKeyAppearance: Bool { true }
+        @objc var hasMainAppearance: Bool { true }
+    }
+
+    private func write(_ view: NSView, _ name: String, dark: Bool = false, wait: Double = 0.4,
+                       active: Bool = false, clear: Bool = false) async throws {
+        let window = (active ? ActiveWindow.self : NSWindow.self)
+            .init(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        window.backgroundColor = .windowBackgroundColor
+        window.backgroundColor = clear ? .clear : .windowBackgroundColor
+        window.isOpaque = !clear
         window.contentView = view
         view.layoutSubtreeIfNeeded()
         await spin(wait)
@@ -116,6 +127,37 @@ struct SnapshotTests {
             try await write(host(view, RootView.size), "first-\(language.rawValue)", dark: language != .id)
         }
         try await write(root(store, prefs { $0.onboardingDone = false; $0.language = .en }, .splash), "splash", wait: 1.2)
+    }
+
+    /// Bahan gambar README, dirangkai oleh design/screenshots.sh.
+    @Test func readme() async throws {
+        let store = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"), today: today)
+        for (name, amount, cycle, due) in [
+            ("Music", "10.99", Cycle(1, .month), today), ("Internet", "45", Cycle(1, .month), Day(2026, 12, 31)),
+            ("AI subscription", "20", Cycle(1, .month), Day(2027, 1, 3)), ("Movies & TV", "15.49", Cycle(1, .month), Day(2027, 1, 12)),
+            ("Cloud storage", "29.99", Cycle(1, .year), Day(2027, 3, 14)), ("Online course", "120", Cycle(1, .year), Day(2027, 6, 2)),
+        ] {
+            store.save(.init(name: name, amount: Decimal(string: amount)!, currency: .usd, cycle: cycle, due: due, payURL: "example.com"))
+        }
+        let light = prefs { $0.language = .en; $0.currency = .usd; $0.nickname = "Sam" }
+        let dark = prefs { $0.language = .en; $0.currency = .usd; $0.nickname = "Sam"; $0.mascotColor = .ungu }
+        let reminders = ReminderCenter(store: store, preferences: light)
+        try await write(root(store, light, .main), "readme-home", active: true)
+        try await write(root(store, light, .main, .subscriptions), "readme-subscriptions", active: true)
+        try await write(root(store, dark, .main, .settings), "readme-settings", dark: true, active: true)
+        try await write(form(store.subscriptions[1], light, calendar: true), "readme-form", wait: 0.9, active: true)
+        try await write(host(PopoverView(store: store, preferences: light, reminders: reminders), PopoverView.size), "readme-panel", active: true)
+
+        // Teks menu bar aslinya, dengan maskot di tempat yang sama seperti MascotView.
+        let title = StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, .en))
+        let mascot = try #require(MascotImage.menuBar(Mood(subscriptions: store.subscriptions, today: today), .oranye))
+        let bar = NSImageView(image: NSImage(size: title.size, flipped: false) { rect in
+            title.draw(in: rect)
+            mascot.draw(in: NSRect(x: 0, y: 0, width: StatusImage.mascotSize, height: StatusImage.mascotSize))
+            return true
+        })
+        bar.frame = NSRect(origin: .zero, size: title.size)
+        try await write(bar, "readme-menubar", clear: true)
     }
 
     @Test func artwork() {
