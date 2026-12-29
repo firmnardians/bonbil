@@ -1,0 +1,334 @@
+import Foundation
+import Testing
+@testable import SubscriptionCore
+
+private typealias Subscription = SubscriptionCore.Subscription
+private let jakarta = TimeZone(identifier: "Asia/Jakarta")!
+
+private func sub(_ name: String = "VPS", _ amount: Decimal = 100, _ currency: SubscriptionCore.Currency = .usd,
+                 _ cycle: Cycle = Cycle(1, .month), due: Day, url: String? = nil) -> Subscription {
+    Subscription(name: name, amount: amount, currency: currency, cycle: cycle, due: due, payURL: url)
+}
+
+private func prefs(_ change: (inout Preferences) -> Void = { _ in }) -> Preferences {
+    var p = Preferences()
+    p.language = .id
+    change(&p)
+    return p
+}
+
+private func tempDir() -> URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-\(UUID().uuidString)")
+}
+
+@Suite struct ScheduleTests {
+    @Test func monthEndReturnsTo31() {
+        var s = sub(due: Day(2027, 1, 31))
+        var dues: [Day] = []
+        for _ in 0..<3 { s.markPaid(); dues.append(s.due) }
+        #expect(dues == [Day(2027, 2, 28), Day(2027, 3, 31), Day(2027, 4, 30)])
+    }
+
+    @Test func leapDayAndMultiYear() {
+        var yearly = sub("d", 1, .usd, Cycle(1, .year), due: Day(2028, 2, 29))
+        yearly.markPaid()
+        #expect(yearly.due == Day(2029, 2, 28))
+        for _ in 0..<3 { yearly.markPaid() }
+        #expect(yearly.due == Day(2032, 2, 29))
+        var domain = sub("d", 1, .usd, Cycle(3, .year), due: Day(2026, 12, 29))
+        domain.markPaid()
+        #expect(domain.due == Day(2029, 12, 29))
+    }
+
+    @Test func weekAndDayCycles() {
+        var w = sub("w", 1, .usd, Cycle(2, .week), due: Day(2026, 12, 29)); w.markPaid()
+        #expect(w.due == Day(2027, 1, 12))
+        var d = sub("d", 1, .usd, Cycle(90, .day), due: Day(2026, 12, 29)); d.markPaid()
+        #expect(d.due == Day(2027, 3, 29))
+    }
+
+    @Test func editingWithoutScheduleChangeKeepsAnchor() {
+        var s = sub(due: Day(2027, 1, 31)); s.markPaid()
+        s.reschedule(due: s.due, cycle: s.cycle)
+        s.markPaid()
+        #expect(s.due == Day(2027, 3, 31))
+        s.reschedule(due: Day(2027, 4, 5), cycle: s.cycle)
+        #expect(s.due == Day(2027, 4, 5))
+        s.markPaid()
+        #expect(s.due == Day(2027, 5, 5))
+    }
+
+    @Test func sectionsBoundaries() {
+        let t = Day(2026, 12, 29)
+        #expect(Section(due: Day(2026, 12, 28), today: t) == .overdue)
+        #expect(Section(due: t, today: t) == .today)
+        #expect(Section(due: Day(2027, 1, 5), today: t) == .week)
+        #expect(Section(due: Day(2027, 1, 6), today: t) == .later)
+    }
+
+    @Test func dayUsesLocalTimeZone() {
+        // 28 Des 18:00 UTC sudah 29 Des di Jakarta.
+        let date = Day(2026, 12, 28).date(hour: 18, timeZone: TimeZone(secondsFromGMT: 0)!)
+        #expect(Day(date, timeZone: jakarta) == Day(2026, 12, 29))
+    }
+}
+
+@Suite struct TextTests {
+    @Test(arguments: [("350000", "350000"), ("350.000", "350000"), ("Rp 1.250.000", "1250000"), ("12.50", "12.5"),
+                      ("12,5", "12.5"), ("$1,200.50", "1200.5"), ("1.200,50", "1200.5"), ("0", "0")])
+    func parses(input: String, expected: String) {
+        #expect(Money.parse(input) == Decimal(string: expected))
+    }
+
+    @Test(arguments: ["", "abc", "-5", "12x", ".", "5."])
+    func rejects(input: String) { #expect(Money.parse(input) == nil) }
+
+    @Test func formats() {
+        #expect(Money.format(350000, .idr) == "Rp 350.000")
+        #expect(Money.format(Decimal(string: "12.5")!, .usd) == "$12.50")
+        let d = Day(2026, 12, 29)
+        #expect(Money.total([sub("a", 350000, .idr, due: d), sub("b", 12, due: d), sub("c", 3, due: d)]) == "Rp 350.000 + $15")
+    }
+
+    @Test func fullWidthDigits() {
+        #expect(Money.parse("１，４８０", .jpy) == 1480 && Money.parse("￥１４８０", .jpy) == 1480)
+        #expect(Money.parse("１２．５０", .cny) == Decimal(string: "12.5"))
+    }
+
+    @Test func otherCurrencies() {
+        #expect(Money.format(14900, .krw) == "₩14,900" && Money.format(1480, .jpy) == "¥1,480")
+        #expect(Money.format(Decimal(string: "25.5")!, .cny) == "CN¥25.50")
+        #expect(Money.parse("₩14,900", .krw) == 14900 && Money.parse("1,480円", .jpy) == 1480 && Money.parse("CN¥25.50", .cny) == Decimal(string: "25.5"))
+        // Yen dan won tidak punya pecahan.
+        #expect(Money.parse("12.50", .jpy) == nil && Money.parse("12.50", .krw) == nil && Money.parse("12.50", .cny) != nil)
+        for currency in Currency.allCases {
+            #expect(Money.parse(currency.example, currency) != nil && Currency.choices.contains(currency))
+        }
+        #expect(Currency.regional("IDR") == .idr && Currency.regional("JPY") == .jpy)
+        #expect(Currency.regional("EUR") == .usd && Currency.regional(nil) == .usd)
+    }
+
+    @Test func links() {
+        #expect(Subscription.normalizedURL("panel.contoh.com/billing")?.absoluteString == "https://panel.contoh.com/billing")
+        #expect(Subscription.normalizedURL("http://localhost:3000") != nil)
+        for bad in ["", "file:///etc/passwd", "javascript:alert(1)", "halo", "ssh://a.com"] {
+            #expect(Subscription.normalizedURL(bad) == nil)
+        }
+    }
+
+    @Test func statusColumns() {
+        let t = Day(2026, 12, 29)
+        #expect(StatusColumn.columns(for: [], today: t, .id).isEmpty)
+        let all = [sub("Lama", due: Day(2026, 12, 20)), sub("A", due: t), sub("B", due: t), sub("Hetzner", due: Day(2027, 1, 1))]
+        #expect(StatusColumn.columns(for: all, today: t, .id) == [
+            .init(value: "1", label: "Telat"), .init(value: "2", label: "Hari ini"), .init(value: "3 hari", label: "Hetzner")])
+        #expect(StatusColumn.columns(for: [sub("Domain perusahaan", due: Day(2026, 12, 30))], today: t, .id) == [
+            .init(value: "0", label: "Hari ini"), .init(value: "Besok", label: "Domain peru…")])
+        #expect(StatusColumn.columns(for: all, today: t, text: .today, .en) == [
+            .init(value: "1", label: "Late"), .init(value: "2", label: "Today")])
+        #expect(StatusColumn.columns(for: all, today: t, text: .none, .en).isEmpty)
+    }
+}
+
+@Suite struct MoodTests {
+    @Test func followsMostUrgentBill() {
+        let t = Day(2026, 12, 29)
+        let late = sub(due: Day(2026, 12, 28)), now = sub(due: t), later = sub(due: Day(2027, 1, 5))
+        #expect(Mood(subscriptions: [], today: t) == .senang)
+        #expect(Mood(subscriptions: [later], today: t) == .tidur)
+        #expect(Mood(subscriptions: [later, now], today: t) == .kaget)
+        #expect(Mood(subscriptions: [later, now, late], today: t) == .kesal)
+    }
+}
+
+@Suite struct ReminderTests {
+    @Test func plansFutureOffsetsOnly() {
+        let now = Day(2026, 12, 29).date(hour: 10, timeZone: jakarta)
+        let s = sub("Hetzner", 350000, .idr, due: Day(2027, 1, 1))
+        let plan = Reminder.plan(for: [s], now: now, preferences: prefs(), timeZone: jakarta)
+        // H-7 sudah lewat, H-3 jam 09.00 hari ini juga sudah lewat.
+        #expect(plan.map(\.fireDay) == [Day(2026, 12, 31), Day(2027, 1, 1)])
+        #expect(plan.map(\.title) == ["Besok bayar Hetzner", "Hari ini bayar Hetzner"])
+        #expect(plan[0].body == "Rp 350.000 · 1 Jan 2027")
+    }
+
+    @Test func followsPreferences() {
+        let now = Day(2026, 12, 29).date(timeZone: jakarta)
+        let s = sub("Hetzner", 12, due: Day(2027, 1, 20))
+        let custom = Reminder.plan(for: [s], now: now, preferences: prefs { $0.language = .en; $0.reminderOffsets = [14, 0]; $0.reminderHour = 20 }, timeZone: jakarta)
+        #expect(custom.map(\.fireDay) == [Day(2027, 1, 6), Day(2027, 1, 20)])
+        #expect(custom.map(\.title) == ["Hetzner is due in 14 days", "Hetzner is due today"])
+        #expect(custom.allSatisfy { $0.hour == 20 } && custom[0].body == "$12 · 20 Jan 2027")
+        #expect(Reminder.plan(for: [s], now: now, preferences: prefs { $0.remindersEnabled = false }, timeZone: jakarta).isEmpty)
+    }
+
+    @Test func limitKeepsSoonest() {
+        let now = Day(2026, 12, 29).date(timeZone: jakarta)
+        let subs = (0..<40).map { sub("s\($0)", due: Day(2027, 1, 10).adding($0, .day)) }
+        let plan = Reminder.plan(for: subs, now: now, preferences: prefs(), timeZone: jakarta)
+        #expect(plan.count == Reminder.limit)
+        #expect(plan.first?.fireDay == Day(2027, 1, 3))
+        #expect(zip(plan, plan.dropFirst()).allSatisfy { $0.fireDay <= $1.fireDay })
+    }
+}
+
+@MainActor @Suite struct StoreTests {
+    @Test func roundTripAndUndo() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SubscriptionStore(directory: dir, today: Day(2026, 12, 29))
+        let s = sub("VPS", Decimal(string: "12.99")!, due: Day(2027, 1, 31), url: "a.com")
+        store.save(s)
+        store.markPaid(s.id, expectedDue: s.due)
+        let reloaded = SubscriptionStore(directory: dir)
+        #expect(reloaded.subscriptions == store.subscriptions)
+        #expect(reloaded.subscriptions[0].amount == Decimal(string: "12.99"))
+        #expect(reloaded.subscriptions[0].due == Day(2027, 2, 28))
+        // Notifikasi lama tidak boleh menandai periode berikutnya.
+        store.markPaid(s.id, expectedDue: s.due)
+        #expect(store.subscriptions[0].paidPeriods == 1)
+        store.undoLastPaid()
+        #expect(store.subscriptions == [s])
+        #expect(store.lastPaid == nil)
+        store.delete(s.id)
+        #expect(SubscriptionStore(directory: dir).subscriptions.isEmpty)
+    }
+
+    @Test func corruptFileIsBackedUp() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("bukan json".utf8).write(to: dir.appendingPathComponent("subscriptions.json"))
+        let store = SubscriptionStore(directory: dir)
+        #expect(store.problem != nil)
+        let backup = try #require(try FileManager.default.contentsOfDirectory(atPath: dir.path).first { $0.contains("rusak") })
+        #expect(try String(contentsOf: dir.appendingPathComponent(backup), encoding: .utf8) == "bukan json")
+    }
+}
+
+@MainActor @Suite struct BackupTests {
+    @Test func restoreReplacesAndKeepsCopy() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SubscriptionStore(directory: dir)
+        var kept = sub("Lama", due: Day(2027, 1, 31)); kept.markPaid()
+        store.save(kept)
+        let backup = try store.exportData()
+        store.delete(kept.id)
+        store.save(sub("Baru", due: Day(2027, 2, 1)))
+        try store.restore(from: backup)
+        #expect(store.subscriptions == [kept])
+        #expect(SubscriptionStore(directory: dir).subscriptions == [kept])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).contains { $0.contains("sebelum-impor") })
+    }
+
+    @Test func rejectsBadBackupsWithoutTouchingData() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SubscriptionStore(directory: dir)
+        let s = sub("Aman", due: Day(2027, 1, 1))
+        store.save(s)
+        let good = String(decoding: try store.exportData(), as: UTF8.self)
+        let item = good.dropFirst().dropLast()
+        let bad = ["{}", "halo", "[\(item),\(item)]",
+                   good.replacingOccurrences(of: "\"count\" : 1", with: "\"count\" : 0"),
+                   good.replacingOccurrences(of: "\"paidPeriods\" : 0", with: "\"paidPeriods\" : 99999999999"),
+                   good.replacingOccurrences(of: "2027-01-01", with: "2027-02-31"),
+                   good.replacingOccurrences(of: "2027-01-01", with: "9999999999999999-01-01"),
+                   good.replacingOccurrences(of: "2027-01-01", with: "2027-99999999999999999-01"),
+                   good.replacingOccurrences(of: "\"amount\" : 100", with: "\"amount\" : -1")]
+        for text in bad {
+            #expect(text != good)
+            #expect(throws: StoreProblem.invalidBackup) { try store.restore(from: Data(text.utf8)) }
+        }
+        #expect(store.subscriptions == [s])
+    }
+}
+
+@MainActor @Suite struct PreferencesTests {
+    @Test func persistsAndToleratesUnknownValues() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let store = PreferencesStore(directory: dir)
+        #expect(!store.value.isMenuBarActive)
+        store.value.nickname = "Budi"
+        store.value.onboardingDone = true
+        store.value.toggleOffset(14)
+        store.value.toggleOffset(3)
+        #expect(store.value.reminderOffsets == [14, 7, 1, 0])
+        #expect(PreferencesStore(directory: dir).value == store.value)
+        try Data(#"{"nickname":"Ani","theme":"neon","reminderHour":99,"reminderOffsets":[7,500]}"#.utf8)
+            .write(to: dir.appendingPathComponent("preferences.json"))
+        let loaded = PreferencesStore(directory: dir).value
+        #expect(loaded.nickname == "Ani" && loaded.theme == .system && loaded.reminderHour == 23 && loaded.reminderOffsets == [7])
+    }
+
+    @Test func startsInEnglish() {
+        #expect(Preferences().language == .en)
+    }
+
+    /// Mengganti mata uang di Pengaturan tidak boleh menyentuh harga yang sudah tercatat.
+    @Test func changingCurrencyKeepsSavedPrices() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let today = Day(2026, 12, 29)
+        let preferences = PreferencesStore(directory: dir), store = SubscriptionStore(directory: dir, today: today)
+        preferences.value.currency = .usd
+        store.save(sub("VPS", Decimal(string: "12.5")!, .usd, due: today))
+        let file = dir.appendingPathComponent("subscriptions.json"), before = try Data(contentsOf: file)
+        for currency in Currency.allCases {
+            preferences.value.currency = currency
+            #expect(PreferencesStore(directory: dir).value.currency == currency)
+            #expect(try Data(contentsOf: file) == before)
+            #expect(Money.total(SubscriptionStore(directory: dir, today: today).subscriptions) == "$12.50")
+        }
+        store.save(sub("Spotify", 55000, .idr, due: today))
+        store.save(sub("Course", 1480, .jpy, due: today))
+        #expect(Money.total(SubscriptionStore(directory: dir, today: today).subscriptions) == "Rp 55.000 + $12.50 + ¥1,480")
+        // Bayar dan urungkan juga tidak mengubahnya.
+        let vps = store.subscriptions[0]
+        store.markPaid(vps.id, expectedDue: vps.due)
+        #expect(store.subscriptions[0].currency == .usd && store.subscriptions[0].amount == Decimal(string: "12.5"))
+    }
+
+    @Test func languagesPersist() throws {
+        let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        let store = PreferencesStore(directory: dir)
+        for language in Language.allCases {
+            store.value.language = language
+            #expect(PreferencesStore(directory: dir).value.language == language)
+        }
+    }
+}
+
+@Suite struct LanguageTests {
+    @Test func greetings() {
+        #expect(Language.id.greeting(hour: 9, name: " Budi ") == "Pagi, Budi!")
+        #expect(Language.id.greeting(hour: 2, name: "") == "Malam!")
+        #expect(Language.en.greeting(hour: 11, name: "Ann") == "Good morning, Ann!")
+        #expect(Language.en.greeting(hour: 13, name: "Ann") == "Good afternoon, Ann!")
+        #expect(Language.ja.greeting(hour: 20, name: "Ann") == "こんばんは、Annさん！")
+    }
+
+    @Test func pluralsAndDates() {
+        let d = Day(2026, 12, 30), t = Day(2026, 12, 29)
+        #expect(Language.en.inDays(1) == "In 1 day" && Language.en.inDays(2) == "In 2 days")
+        #expect(Wording.date(d, .en) == "30 Dec 2026" && Wording.date(d, .id) == "30 Des 2026")
+        #expect(Wording.date(d, .ja) == "2026年12月30日" && Wording.date(d, .zhHans) == "2026年12月30日")
+        #expect(Wording.date(d, .ko) == "2026년 12월 30일")
+        #expect(Wording.relative(d, today: t, .ko) == "내일" && Wording.relative(t, today: t, .zhHans) == "今天")
+        #expect(Wording.price(sub("d", 5, .usd, Cycle(3, .month), due: d), .ja) == "$5 / 3か月")
+    }
+
+    /// Kalender harus menaruh tiap tanggal di bawah nama harinya, apa pun hari pertama minggunya.
+    @Test(arguments: Language.allCases)
+    func monthGrid(lang: Language) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = lang.locale
+        for (month, days) in [(Day(2026, 12, 29), 31), (Day(2027, 2, 1), 28), (Day(2028, 2, 29), 29), (Day(2027, 8, 31), 31)] {
+            let grid = MonthGrid(containing: month, lang)
+            let dates = grid.cells.compactMap { $0 }
+            #expect(dates.count == days && dates.first == Day(month.year, month.month, 1) && dates.last?.day == days)
+            #expect(grid.weekdaySymbols.count == 7 && Set(grid.weekdaySymbols).count == 7)
+            for (index, cell) in grid.cells.enumerated() {
+                guard let cell else { #expect(index < 7); continue }
+                #expect(grid.weekdaySymbols[index % 7] == calendar.shortStandaloneWeekdaySymbols[cell.weekday - 1])
+            }
+        }
+        #expect(Day(2026, 12, 29).weekday == 3) // Selasa
+    }
+}

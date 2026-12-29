@@ -1,0 +1,237 @@
+import AppKit
+import Combine
+import SubscriptionCore
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let state = AppState()
+    private(set) var store: SubscriptionStore!
+    private(set) var preferences: PreferencesStore!
+    private(set) var statusItem: NSStatusItem?
+    private(set) var window: NSWindow?
+    private var reminders: ReminderCenter!
+    let popover = NSPopover()
+    let mascot = MascotView()
+    private var observers: Set<AnyCancellable> = []
+
+    // MARK: Siklus aplikasi
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        store = SubscriptionStore(directory: Self.dataDirectory)
+        preferences = PreferencesStore(directory: Self.dataDirectory)
+        reminders = ReminderCenter(store: store, preferences: preferences)
+        reminders.onOpen = { [weak self] in self?.openFromNotification() }
+
+        popover.behavior = .transient
+        popover.contentSize = PopoverView.size
+        popover.contentViewController = NSHostingController(rootView: PopoverView(
+            store: store, preferences: preferences, reminders: reminders,
+            openApp: { [weak self] in
+                self?.popover.performClose(nil)
+                self?.openWindow(splash: false)
+            }))
+
+        store.onChange = { [weak self] in self?.refresh() }
+        preferences.onChange = { [weak self] in self?.applyPreferences() }
+        applyPreferences()
+        reminders.start()
+
+        // Pergantian hari, bangun dari sleep, atau ganti zona waktu.
+        let center = NotificationCenter.default
+        Publishers.MergeMany(
+            center.publisher(for: .NSCalendarDayChanged),
+            center.publisher(for: .NSSystemClockDidChange),
+            center.publisher(for: .NSSystemTimeZoneDidChange),
+            NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] _ in self?.refresh() }
+        .store(in: &observers)
+
+        // Terbuka otomatis saat login: cukup muncul di menu bar, tanpa jendela dan splash.
+        if !(Self.launchedAtLogin && preferences.value.isMenuBarActive) { openWindow(splash: true) }
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) { reminders?.refreshPermission() }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        openWindow(splash: window == nil)
+        return false
+    }
+
+    /// Tanpa menu bar tidak ada cara lain membuka Bonbil, jadi menutup jendela berarti keluar.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !preferences.value.isMenuBarActive
+    }
+
+    private static var dataDirectory: URL {
+        if let custom = ProcessInfo.processInfo.environment["BONBIL_DATA_DIR"], !custom.isEmpty {
+            return URL(fileURLWithPath: custom, isDirectory: true)
+        }
+        return URL.applicationSupportDirectory.appending(path: "Bonbil", directoryHint: .isDirectory)
+    }
+
+    private static var launchedAtLogin: Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return event?.eventID == AEEventID(kAEOpenApplication)
+            && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
+    }
+
+    // MARK: Jendela utama
+
+    func openWindow(splash: Bool) {
+        if window == nil {
+            state.phase = splash ? .splash : preferences.value.onboardingDone ? .main : .onboarding
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: RootView.size),
+                                  styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                  backing: .buffered, defer: false)
+            window.title = "Bonbil"
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isReleasedWhenClosed = false
+            window.isMovableByWindowBackground = true
+            window.delegate = self
+            window.contentView = NSHostingView(rootView: RootView(
+                state: state, store: store, preferences: preferences, reminders: reminders,
+                finishOnboarding: { [weak self] in self?.finishOnboarding() }))
+            window.contentMinSize = NSSize(width: 760, height: 560)
+            window.setContentSize(RootView.size)
+            window.center()
+            self.window = window
+            applyTheme()
+        }
+        reminders.refreshPermission()
+        // Muncul di Dock hanya selama jendelanya terbuka.
+        NSApp.setActivationPolicy(.regular)
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
+        window?.contentView = nil
+        window = nil
+        state.editing = nil
+        state.page = .home
+        if preferences.value.isMenuBarActive { NSApp.setActivationPolicy(.accessory) }
+    }
+
+    func finishOnboarding() {
+        preferences.value.onboardingDone = true
+        if preferences.value.remindersEnabled { reminders.requestPermission() }
+    }
+
+    @objc private func openSettings() {
+        openWindow(splash: false)
+        guard preferences.value.onboardingDone else { return }
+        state.phase = .main
+        state.page = .settings
+    }
+
+    private func openFromNotification() {
+        if statusItem != nil { showPopover() } else { openWindow(splash: false) }
+    }
+
+    // MARK: Preferensi dan menu bar
+
+    private func applyPreferences() {
+        NSApp.mainMenu = makeMenu(preferences.value.language)
+        applyTheme()
+        if preferences.value.isMenuBarActive, statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            item.autosaveName = "Bonbil"
+            item.button?.target = self
+            item.button?.action = #selector(togglePopover)
+            if let button = item.button { mascot.attach(to: button) }
+            statusItem = item
+        } else if !preferences.value.isMenuBarActive, let item = statusItem {
+            popover.performClose(nil)
+            mascot.removeFromSuperview()
+            NSStatusBar.system.removeStatusItem(item)
+            statusItem = nil
+        }
+        refresh()
+    }
+
+    /// Per jendela, bukan NSApp.appearance, supaya teks di menu bar tetap mengikuti menu bar.
+    private func applyTheme() {
+        let appearance: NSAppearance? = switch preferences.value.theme {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+        window?.appearance = appearance
+        popover.appearance = appearance
+    }
+
+    private func refresh() {
+        if store.today != .today { store.today = .today }
+        reminders.reschedule()
+        guard let button = statusItem?.button else { return }
+        let prefs = preferences.value
+        let columns = StatusColumn.columns(for: store.subscriptions, today: store.today, text: prefs.menuBarText, prefs.language)
+        let title = StatusImage.make(columns)
+        button.image = title
+        mascot.update(Mood(subscriptions: store.subscriptions, today: store.today), prefs.mascotColor, titleWidth: title.size.width)
+        let headline = Wording.headline(store.subscriptions, today: store.today, prefs.language)
+        button.setAccessibilityLabel(columns.isEmpty ? "Bonbil: \(headline)"
+            : columns.map { "\($0.label): \($0.value)" }.joined(separator: ", "))
+        button.toolTip = headline
+    }
+
+    @objc private func togglePopover() {
+        popover.isShown ? popover.performClose(nil) : showPopover()
+    }
+
+    private func showPopover() {
+        guard let button = statusItem?.button, !popover.isShown else { return }
+        refresh()
+        reminders.refreshPermission()
+        NSApp.activate()
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    // MARK: Menu
+
+    private func makeMenu(_ lang: Language) -> NSMenu {
+        func menu(_ title: String, _ items: [(String, Selector, String)?]) -> NSMenuItem {
+            let submenu = NSMenu(title: title)
+            for item in items {
+                if let (name, action, key) = item {
+                    submenu.addItem(withTitle: name, action: action, keyEquivalent: key)
+                } else {
+                    submenu.addItem(.separator())
+                }
+            }
+            let holder = NSMenuItem()
+            holder.submenu = submenu
+            return holder
+        }
+        let app = menu("Bonbil", [
+            (lang.about, #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil,
+            (lang.settings + "…", #selector(openSettings), ","), nil,
+            (lang.hide, #selector(NSApplication.hide(_:)), "h"),
+            (lang.quit, #selector(NSApplication.terminate(_:)), "q"),
+        ])
+        app.submenu?.items.first { $0.action == #selector(openSettings) }?.target = self
+        let main = NSMenu()
+        main.items = [
+            app,
+            // Cmd+C/V di kolom teks bergantung pada menu ini.
+            menu(lang.edit, [
+                (lang.undo, Selector(("undo:")), "z"), (lang.redo, Selector(("redo:")), "Z"), nil,
+                (lang.cut, #selector(NSText.cut(_:)), "x"),
+                (lang.copy, #selector(NSText.copy(_:)), "c"),
+                (lang.paste, #selector(NSText.paste(_:)), "v"),
+                (lang.selectAll, #selector(NSText.selectAll(_:)), "a"),
+            ]),
+            menu(lang.window, [
+                (lang.minimize, #selector(NSWindow.performMiniaturize(_:)), "m"),
+                (lang.close, #selector(NSWindow.performClose(_:)), "w"),
+            ]),
+        ]
+        return main
+    }
+}

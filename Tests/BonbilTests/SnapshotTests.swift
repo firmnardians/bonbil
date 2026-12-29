@@ -1,0 +1,129 @@
+import AppKit
+import SwiftUI
+import Testing
+@testable import Bonbil
+@testable import SubscriptionCore
+
+/// Menyimpan gambar tampilan: SNAPSHOT_DIR=/tmp/x swift test --filter SnapshotTests
+@MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
+struct SnapshotTests {
+    private let out = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] ?? "/tmp")
+    private let today = Day(2026, 12, 29)
+
+    private func makeStore(filled: Bool) -> SubscriptionStore {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)")
+        let store = SubscriptionStore(directory: dir, today: today)
+        guard filled else { return store }
+        func add(_ n: String, _ a: Decimal, _ c: SubscriptionCore.Currency, _ y: Cycle, _ d: Day, _ u: String? = nil) {
+            store.save(.init(name: n, amount: a, currency: c, cycle: y, due: d, payURL: u))
+        }
+        add("Online course", 24, .usd, Cycle(1, .month), Day(2026, 12, 27), "example.com")
+        add("Music", Decimal(string: "12.5")!, .usd, Cycle(1, .month), today, "example.com")
+        add("Internet", 350000, .idr, Cycle(1, .year), today, "example.com")
+        add("AI subscription", 18, .usd, Cycle(1, .month), Day(2027, 1, 1), "example.com")
+        add("Movies & TV", 540000, .idr, Cycle(3, .year), Day(2027, 3, 14))
+        add("Cloud storage", 5, .usd, Cycle(1, .month), today)
+        let paid = store.subscriptions.last!
+        store.markPaid(paid.id, expectedDue: paid.due)
+        return store
+    }
+
+    private func write(_ view: NSView, _ name: String, dark: Bool = false, wait: Double = 0.4) async throws {
+        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.backgroundColor = .windowBackgroundColor
+        window.contentView = view
+        view.layoutSubtreeIfNeeded()
+        await spin(wait)
+        let rep = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
+    }
+
+    private func host(_ view: some View, _ size: NSSize) -> NSView {
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height).background(Color(nsColor: .windowBackgroundColor)))
+        host.frame = NSRect(origin: .zero, size: size)
+        return host
+    }
+
+    private func prefs(_ change: (inout Preferences) -> Void) -> PreferencesStore {
+        let store = PreferencesStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"))
+        var p = Preferences()
+        p.language = .id; p.currency = .idr; p.nickname = "Budi"; p.onboardingDone = true
+        change(&p)
+        store.value = p
+        return store
+    }
+
+    private func root(_ store: SubscriptionStore, _ preferences: PreferencesStore, _ phase: AppState.Phase,
+                      _ page: AppState.Page = .home, size: NSSize = RootView.size) -> NSView {
+        let state = AppState(phase: phase)
+        state.page = page
+        return host(RootView(state: state, store: store, preferences: preferences,
+                             reminders: ReminderCenter(store: store, preferences: preferences), finishOnboarding: {}), size)
+    }
+
+    private func form(_ sub: SubscriptionCore.Subscription?, _ p: PreferencesStore, calendar: Bool = false) -> NSView {
+        host(FormView(original: sub, today: today, currency: p.value.currency, calendarOpen: calendar,
+                      save: { _ in }, delete: { _ in }, cancel: {}).bonbilStyle(p.value), NSSize(width: 430, height: 600))
+    }
+
+    @Test func popover() async throws {
+        let store = makeStore(filled: true), p = prefs { _ in }, empty = makeStore(filled: false)
+        let reminders = ReminderCenter(store: store, preferences: p)
+        try await write(host(PopoverView(store: store, preferences: p, reminders: reminders), PopoverView.size), "list")
+        let dark = prefs { $0.language = .en; $0.mascotColor = .pink }
+        try await write(host(PopoverView(store: empty, preferences: dark, reminders: reminders), PopoverView.size), "empty", dark: true)
+    }
+
+    @Test func forms() async throws {
+        let store = makeStore(filled: true)
+        try await write(form(nil, prefs { $0.language = .en }), "form-new", dark: true)
+        try await write(form(store.subscriptions[1], prefs { $0.language = .en }), "form-edit-usd")
+        try await write(form(store.subscriptions[2], prefs { $0.mascotColor = .pink }, calendar: true), "form-calendar", dark: true, wait: 0.9)
+        let small = PopoverView(store: store, preferences: prefs { $0.language = .en }, reminders: ReminderCenter(store: store, preferences: prefs { _ in }), page: .form(nil))
+        try await write(host(small, PopoverView.size), "form-popover")
+        try await write(form(store.subscriptions[4], prefs { $0.language = .ja; $0.mascotColor = .biru }), "form-custom-ja")
+    }
+
+    @Test func mainWindow() async throws {
+        let store = makeStore(filled: true)
+        try await write(root(store, prefs { $0.language = .en }, .main), "home-en")
+        try await write(root(store, prefs { $0.language = .zhHans; $0.mascotColor = .ungu }, .main, .subscriptions), "subscriptions-zh", dark: true)
+        try await write(root(store, prefs { $0.mascotColor = .pink }, .main, .support), "support")
+        try await write(root(makeStore(filled: false), prefs { _ in }, .main), "home-empty")
+        for language in Language.allCases {
+            try await write(root(store, prefs { $0.language = language; $0.mascotColor = .pink }, .main, .settings),
+                            "settings-\(language.rawValue)", dark: language == .ko)
+            // Jendela tinggi supaya bagian Data di bawah ikut terlihat.
+            try await write(root(store, prefs { $0.language = language; $0.mascotColor = .pink }, .main, .settings, size: NSSize(width: 860, height: 1240)),
+                            "settings-full-\(language.rawValue)", dark: language == .en)
+        }
+    }
+
+    @Test func onboarding() async throws {
+        let store = makeStore(filled: false)
+        for (step, language) in zip(OnboardingView.Step.allCases, [Language.en, .ko, .ja, .zhHans]) {
+            let p = prefs { $0.onboardingDone = false; $0.language = language; $0.mascotColor = .pink }
+            let view = OnboardingView(store: store, preferences: p, reminders: ReminderCenter(store: store, preferences: p), step: step, finish: {})
+                .bonbilStyle(p.value)
+            try await write(host(view, RootView.size), "onboarding-\(step)", dark: step == .hello)
+        }
+        for language in [Language.en, .id, .ko, .zhHans] {
+            let p = prefs { $0.onboardingDone = false; $0.language = language; $0.mascotColor = .pink }
+            let view = OnboardingView(store: store, preferences: p, reminders: ReminderCenter(store: store, preferences: p), step: .first, finish: {})
+                .background(SoftBackground()).bonbilStyle(p.value)
+            try await write(host(view, RootView.size), "first-\(language.rawValue)", dark: language != .id)
+        }
+        try await write(root(store, prefs { $0.onboardingDone = false; $0.language = .en }, .splash), "splash", wait: 1.2)
+    }
+
+    @Test func artwork() {
+        for color in Preferences.MascotColor.allCases {
+            #expect(MascotImage.blink(color) != nil)
+            for mood in Mood.allCases {
+                #expect(MascotImage.menuBar(mood, color)?.representations.count == 2 && MascotImage.large(mood, color) != nil)
+            }
+        }
+    }
+}
