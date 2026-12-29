@@ -23,6 +23,7 @@
 
 <p align="center">
   <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Mac용 다운로드" width="260"></a>
+  <br><a href="https://bonbil.vercel.app/ko"><strong>Bonbil 웹사이트 보기</strong></a>
 </p>
 
 <p align="center">
