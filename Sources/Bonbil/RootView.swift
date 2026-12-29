@@ -9,6 +9,7 @@ struct RootView: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore
     @ObservedObject var reminders: ReminderCenter
+    let updates: Updates
     let finishOnboarding: () -> Void
 
     var body: some View {
@@ -29,7 +30,7 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             case .main:
-                MainView(state: state, store: store, preferences: preferences, reminders: reminders)
+                MainView(state: state, store: store, preferences: preferences, reminders: reminders, updates: updates)
                     .transition(.opacity)
             }
         }
@@ -50,6 +51,7 @@ struct MainView: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore
     @ObservedObject var reminders: ReminderCenter
+    let updates: Updates
     @Environment(\.lang) private var lang
     @Environment(\.mascotColor) private var color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -58,13 +60,13 @@ struct MainView: View {
         HStack(spacing: 0) {
             sidebar
             VStack(spacing: 0) {
-                Alerts(store: store, preferences: preferences, reminders: reminders).padding(.top, 14)
+                Alerts(store: store, preferences: preferences, reminders: reminders, updates: updates).padding(.top, 14)
                 Group {
                     switch state.page {
                     case .home: HomeView(state: state, store: store, preferences: preferences)
                     case .subscriptions: SubscriptionsView(state: state, store: store)
                     case .calendar: CalendarView(state: state, store: store)
-                    case .settings: SettingsView(state: state, store: store, preferences: preferences, reminders: reminders)
+                    case .settings: SettingsView(state: state, store: store, preferences: preferences, reminders: reminders, updates: updates)
                     case .support: SupportView()
                     }
                 }
@@ -85,6 +87,15 @@ struct MainView: View {
                 .frame(width: 430, height: 600)
                 .bonbilStyle(preferences.value)
         }
+        .sheet(isPresented: Binding(get: { state.news != nil }, set: { if !$0 { closeNews() } })) {
+            if let version = state.news { WhatsNewView(version: version, close: closeNews).bonbilStyle(preferences.value) }
+        }
+    }
+
+    private func closeNews() {
+        guard let version = state.news else { return }
+        preferences.value.seenVersion = version
+        state.news = nil
     }
 
     private var sidebar: some View {

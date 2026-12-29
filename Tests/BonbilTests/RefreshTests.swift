@@ -18,11 +18,11 @@ struct RefreshTests {
         let view: AnyView, size: NSSize
         switch screen {
         case .popover:
-            (view, size) = (AnyView(PopoverView(store: store, preferences: preferences, reminders: reminders)), PopoverView.size)
+            (view, size) = (AnyView(PopoverView(store: store, preferences: preferences, reminders: reminders, updates: Updates())), PopoverView.size)
         case .home, .subscriptions, .calendar:
             let state = AppState(phase: .main)
             state.page = screen == .home ? .home : screen == .calendar ? .calendar : .subscriptions
-            (view, size) = (AnyView(RootView(state: state, store: store, preferences: preferences, reminders: reminders, finishOnboarding: {})), RootView.size)
+            (view, size) = (AnyView(RootView(state: state, store: store, preferences: preferences, reminders: reminders, updates: Updates(), finishOnboarding: {})), RootView.size)
         }
         let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
         host.frame = NSRect(origin: .zero, size: size)
@@ -143,7 +143,7 @@ struct RefreshTests {
         let store = SubscriptionStore(directory: dir, today: today), preferences = PreferencesStore(directory: dir)
         store.save(.init(name: "Domain", amount: 500, currency: .usd, cycle: Cycle(1, .month), due: today))
         let sub = store.subscriptions[0]
-        let form = PopoverView(store: store, preferences: preferences, reminders: ReminderCenter(store: store, preferences: preferences), page: .form(sub))
+        let form = PopoverView(store: store, preferences: preferences, reminders: ReminderCenter(store: store, preferences: preferences), updates: Updates(), page: .form(sub))
         let host = NSHostingView(rootView: form)
         host.frame = NSRect(origin: .zero, size: PopoverView.size)
         let open = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)

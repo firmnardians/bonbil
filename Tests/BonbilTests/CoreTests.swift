@@ -300,6 +300,23 @@ private func tempDir() -> URL {
         #expect(loaded.nickname == "Ani" && loaded.theme == .system && loaded.reminderHour == 23 && loaded.reminderOffsets == [7])
     }
 
+    @Test func newsIsShownOnceAfterAnUpdate() {
+        var p = Preferences()
+        #expect(!p.hasNews(in: "1.2.0"))
+        p.onboardingDone = true
+        #expect(p.hasNews(in: "1.2.0") && !p.hasNews(in: "0.0.0"))
+        p.seenVersion = "1.2.0"
+        #expect(!p.hasNews(in: "1.2.0"))
+    }
+
+    /// Settings saved before updates existed must not turn them off.
+    @Test func looksForUpdatesUnlessTurnedOff() throws {
+        #expect(try JSONDecoder().decode(Preferences.self, from: Data("{}".utf8)).looksForUpdates)
+        var off = Preferences()
+        off.looksForUpdates = false
+        #expect(try !JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(off)).looksForUpdates)
+    }
+
     @Test(arguments: [("oranye", Preferences.MascotColor.orange), ("ungu", .purple), ("biru", .blue), ("pink", .pink), ("blue", .blue), ("neon", .orange)])
     func colorsSavedByVersion1StillLoad(saved: String, expected: Preferences.MascotColor) throws {
         let dir = tempDir(); defer { try? FileManager.default.removeItem(at: dir) }

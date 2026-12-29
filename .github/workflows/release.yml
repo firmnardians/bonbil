@@ -18,12 +18,17 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           app=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
           [ "$version" = "$app" ] || { echo "Tag $version does not match Info.plist $app"; exit 1; }
+          plutil -extract SUPublicEDKey raw Resources/Info.plist >/dev/null || { echo "Info.plist has no SUPublicEDKey, so people could not get the next update"; exit 1; }
           awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
           printf '\n**New here?** Download `Bonbil.dmg` below and follow the [install steps](https://github.com/%s#install).\n' "$GITHUB_REPOSITORY" >> notes.md
       - run: swift test
       - run: ./scripts/package.sh
+      - name: Sign the update
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: ./scripts/appcast.sh "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Bonbil.dmg"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/Bonbil.dmg build/Bonbil.dmg.sha256 --verify-tag --title "Bonbil ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" build/Bonbil.dmg build/Bonbil.dmg.sha256 build/appcast.xml --verify-tag --title "Bonbil ${GITHUB_REF_NAME#v}" --notes-file notes.md

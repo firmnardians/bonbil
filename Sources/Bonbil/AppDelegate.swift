@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private(set) var statusItem: NSStatusItem?
     private(set) var window: NSWindow?
     private var reminders: ReminderCenter!
+    let updates = Updates()
     let popover = NSPopover()
     let mascot = MascotView()
     private var observers: Set<AnyCancellable> = []
@@ -21,12 +22,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         store = SubscriptionStore(directory: Self.dataDirectory)
         preferences = PreferencesStore(directory: Self.dataDirectory)
         reminders = ReminderCenter(store: store, preferences: preferences)
+        if let version = Self.version, preferences.value.hasNews(in: version) { state.news = version }
+        updates.start(automatic: preferences.value.looksForUpdates)
         reminders.onOpen = { [weak self] in self?.openFromNotification() }
 
         popover.behavior = .transient
         popover.contentSize = PopoverView.size
         popover.contentViewController = NSHostingController(rootView: PopoverView(
-            store: store, preferences: preferences, reminders: reminders,
+            store: store, preferences: preferences, reminders: reminders, updates: updates,
             openApp: { [weak self] in
                 self?.popover.performClose(nil)
                 self?.openWindow(splash: false)
@@ -65,12 +68,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         !preferences.value.isMenuBarActive
     }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard updates.cancelBeforeQuitting() else { return .terminateNow }
+        // A timer in every run loop mode, because AppKit waits for the reply in a mode of its own.
+        let timer = Timer(timeInterval: 0.5, repeats: false) { _ in
+            MainActor.assumeIsolated { NSApp.reply(toApplicationShouldTerminate: true) }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        return .terminateLater
+    }
+
     private static var dataDirectory: URL {
         if let custom = ProcessInfo.processInfo.environment["BONBIL_DATA_DIR"], !custom.isEmpty {
             return URL(fileURLWithPath: custom, isDirectory: true)
         }
         return URL.applicationSupportDirectory.appending(path: "Bonbil", directoryHint: .isDirectory)
     }
+
+    private static var version: String? { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String }
 
     private static var launchedAtLogin: Bool {
         let event = NSAppleEventManager.shared().currentAppleEvent
@@ -93,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window.isMovableByWindowBackground = true
             window.delegate = self
             window.contentView = NSHostingView(rootView: RootView(
-                state: state, store: store, preferences: preferences, reminders: reminders,
+                state: state, store: store, preferences: preferences, reminders: reminders, updates: updates,
                 finishOnboarding: { [weak self] in self?.finishOnboarding() }))
             window.contentMinSize = NSSize(width: 760, height: 560)
             window.setContentSize(RootView.size)
@@ -118,6 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func finishOnboarding() {
+        if let version = Self.version { preferences.value.seenVersion = version }
         preferences.value.onboardingDone = true
         if preferences.value.remindersEnabled { reminders.requestPermission() }
     }
@@ -129,6 +146,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         state.page = .settings
     }
 
+    @objc private func checkForUpdates() {
+        openSettings()
+        updates.check()
+    }
+
     private func openFromNotification() {
         if statusItem != nil { showPopover() } else { openWindow(splash: false) }
     }
@@ -138,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func applyPreferences() {
         NSApp.mainMenu = makeMenu(preferences.value.language)
         applyTheme()
+        updates.setAutomatic(preferences.value.looksForUpdates)
         if preferences.value.isMenuBarActive, statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             item.autosaveName = "Bonbil"
@@ -210,12 +233,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return holder
         }
         let app = menu("Bonbil", [
-            (lang.about, #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil,
+            (lang.about, #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+            (lang.checkForUpdates, #selector(checkForUpdates), ""), nil,
             (lang.settings + "…", #selector(openSettings), ","), nil,
             (lang.hide, #selector(NSApplication.hide(_:)), "h"),
             (lang.quit, #selector(NSApplication.terminate(_:)), "q"),
         ])
-        app.submenu?.items.first { $0.action == #selector(openSettings) }?.target = self
+        for item in app.submenu?.items ?? [] where [#selector(openSettings), #selector(checkForUpdates)].contains(item.action) {
+            item.target = self
+            if item.action == #selector(checkForUpdates) { item.isHidden = !updates.isAvailable }
+        }
         let main = NSMenu()
         main.items = [
             app,

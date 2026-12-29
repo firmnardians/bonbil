@@ -67,11 +67,11 @@ struct SnapshotTests {
     }
 
     private func root(_ store: SubscriptionStore, _ preferences: PreferencesStore, _ phase: AppState.Phase,
-                      _ page: AppState.Page = .home, size: NSSize = RootView.size) -> NSView {
+                      _ page: AppState.Page = .home, size: NSSize = RootView.size, updates: Updates? = nil) -> NSView {
         let state = AppState(phase: phase)
         state.page = page
         return host(RootView(state: state, store: store, preferences: preferences,
-                             reminders: ReminderCenter(store: store, preferences: preferences), finishOnboarding: {}), size)
+                             reminders: ReminderCenter(store: store, preferences: preferences), updates: updates ?? Updates(), finishOnboarding: {}), size)
     }
 
     private func form(_ sub: SubscriptionCore.Subscription?, _ p: PreferencesStore, calendar: Bool = false) -> NSView {
@@ -82,9 +82,9 @@ struct SnapshotTests {
     @Test func popover() async throws {
         let store = makeStore(filled: true), p = prefs { _ in }, empty = makeStore(filled: false)
         let reminders = ReminderCenter(store: store, preferences: p)
-        try await write(host(PopoverView(store: store, preferences: p, reminders: reminders), PopoverView.size), "list")
+        try await write(host(PopoverView(store: store, preferences: p, reminders: reminders, updates: Updates()), PopoverView.size), "list")
         let dark = prefs { $0.language = .en; $0.mascotColor = .pink }
-        try await write(host(PopoverView(store: empty, preferences: dark, reminders: reminders), PopoverView.size), "empty", dark: true)
+        try await write(host(PopoverView(store: empty, preferences: dark, reminders: reminders, updates: Updates()), PopoverView.size), "empty", dark: true)
     }
 
     @Test func forms() async throws {
@@ -92,7 +92,7 @@ struct SnapshotTests {
         try await write(form(nil, prefs { $0.language = .en }), "form-new", dark: true)
         try await write(form(store.subscriptions[1], prefs { $0.language = .en }), "form-edit-usd")
         try await write(form(store.subscriptions[2], prefs { $0.mascotColor = .pink }, calendar: true), "form-calendar", dark: true, wait: 0.9)
-        let small = PopoverView(store: store, preferences: prefs { $0.language = .en }, reminders: ReminderCenter(store: store, preferences: prefs { _ in }), page: .form(nil))
+        let small = PopoverView(store: store, preferences: prefs { $0.language = .en }, reminders: ReminderCenter(store: store, preferences: prefs { _ in }), updates: Updates(), page: .form(nil))
         try await write(host(small, PopoverView.size), "form-popover")
         try await write(form(store.subscriptions[4], prefs { $0.language = .ja; $0.mascotColor = .blue }), "form-custom-ja")
     }
@@ -145,6 +145,28 @@ struct SnapshotTests {
         try await write(root(store, prefs { $0.onboardingDone = false; $0.language = .en }, .splash), "splash", wait: 1.2)
     }
 
+    @Test func updates() async throws {
+        let store = makeStore(filled: true)
+        for language in Language.allCases {
+            let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
+            let ready = Updates(phase: .ready(version: "1.2.0"), isAvailable: true)
+            try await write(host(PopoverView(store: store, preferences: p, reminders: ReminderCenter(store: store, preferences: p), updates: ready), PopoverView.size),
+                            "update-panel-\(language.rawValue)", dark: language == .ko, active: true)
+        }
+        for language in Language.allCases {
+            let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
+            let view = NSHostingView(rootView: WhatsNewView(version: "1.2.0", close: {}).bonbilStyle(p.value))
+            view.frame = NSRect(origin: .zero, size: view.fittingSize)
+            try await write(view, "news-\(language.rawValue)", dark: language == .ko, active: true)
+        }
+        let phases: [(String, Updates.Phase)] = [("idle", .idle), ("newest", .upToDate), ("downloading", .downloading(0.42)), ("ready", .ready(version: "1.2.0")),
+                                                 ("installing", .installing), ("offline", .failed(whileInstalling: false)), ("failed", .failed(whileInstalling: true))]
+        for (name, phase) in phases {
+            try await write(root(store, prefs { $0.language = name == "idle" ? .en : .id }, .main, .settings, size: NSSize(width: 860, height: 1180),
+                                 updates: Updates(phase: phase, isAvailable: true)), "update-settings-\(name)", active: true)
+        }
+    }
+
     /// Source images for the README, assembled by design/screenshots.sh.
     @Test func readme() async throws {
         let store = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"), today: today)
@@ -162,7 +184,7 @@ struct SnapshotTests {
         try await write(root(store, light, .main, .subscriptions), "readme-subscriptions", active: true)
         try await write(root(store, dark, .main, .settings), "readme-settings", dark: true, active: true)
         try await write(form(store.subscriptions[1], light, calendar: true), "readme-form", wait: 0.9, active: true)
-        try await write(host(PopoverView(store: store, preferences: light, reminders: reminders), PopoverView.size), "readme-panel", active: true)
+        try await write(host(PopoverView(store: store, preferences: light, reminders: reminders, updates: Updates()), PopoverView.size), "readme-panel", active: true)
 
         let january = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"), today: Day(2027, 1, 3))
         for (name, amount, day) in [("AI subscription", "20", 3), ("Movies & TV", "15.49", 12), ("Cloud storage", "2.99", 14),

@@ -125,12 +125,13 @@ struct UndoBar: View {
 
 struct Banner: View {
     let text: String
+    var icon = "bell.slash.fill"
     var button: String?
     var action: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 9) {
-            Image(systemName: "bell.slash.fill").foregroundStyle(.orange)
+            Image(systemName: icon).foregroundStyle(.orange)
             Text(text).font(.bonbil(12.5, .medium)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let button { Button(button, action: action).buttonStyle(.pill(.soft, .small)) }
@@ -141,17 +142,48 @@ struct Banner: View {
     }
 }
 
-/// Data and notification warnings, shared by the main window and the panel.
+/// Tells that a new version is ready, and installs it only after a click.
+struct UpdateBar: View {
+    @ObservedObject var updates: Updates
+    @Environment(\.lang) private var lang
+
+    var body: some View {
+        HStack(spacing: 9) {
+            switch updates.phase {
+            case .ready(let version):
+                Image(systemName: "sparkles").foregroundStyle(.tint)
+                Text(lang.updateReady(version)).font(.bonbil(13, .medium)).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Button(lang.maybeLater) { withAnimation(.easeOut(duration: 0.2)) { updates.postpone() } }.buttonStyle(.pill(.soft, .small)).fixedSize()
+                Button(lang.install, action: updates.install).buttonStyle(.pill(.filled, .small)).fixedSize()
+            default:
+                ProgressView().controlSize(.small)
+                Text(lang.installing).font(.bonbil(13, .medium)).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+            }
+        }
+        .card(padding: 10, radius: 16)
+        .padding(.horizontal, 16).padding(.bottom, 8)
+    }
+}
+
+/// Data, notification and update notices, shared by the main window and the panel.
 struct Alerts: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore
     @ObservedObject var reminders: ReminderCenter
+    @ObservedObject var updates: Updates
     @Environment(\.lang) private var lang
 
     var body: some View {
         if let problem = store.problem { Banner(text: problem.text(lang)) }
         if reminders.isDenied && preferences.value.remindersEnabled {
             Banner(text: lang.notificationsOff, button: lang.turnOn, action: reminders.openNotificationSettings)
+        }
+        switch updates.phase {
+        case .ready where !updates.isPostponed, .installing: UpdateBar(updates: updates)
+        case .failed(whileInstalling: true): Banner(text: lang.installFailed, icon: "exclamationmark.triangle.fill")
+        default: EmptyView()
         }
     }
 }

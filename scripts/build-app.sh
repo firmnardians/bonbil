@@ -8,7 +8,8 @@ binaries=()
 # SwiftPM records the minimum version (14.0) as the SDK version, which makes macOS use the old control style.
 # Ask the linker to record the SDK that is really used. Do not use vtool: it crashes on some builds, both on GitHub Actions and locally.
 sdk=$(xcrun --show-sdk-version)
-options=(-c release --product Bonbil -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$sdk")
+options=(-c release --product Bonbil -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$sdk"
+  -Xlinker -rpath -Xlinker @executable_path/../Frameworks)
 if [ "${UNIVERSAL:-0}" = 1 ]; then
   for arch in arm64 x86_64; do
     target=(--triple "$arch-apple-macosx14.0" --scratch-path ".build/$arch")
@@ -27,12 +28,21 @@ for binary in "${binaries[@]}"; do
   fi
 done
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
 lipo -create "${binaries[@]}" -output "$app/Contents/MacOS/Bonbil"
 cp Resources/Info.plist "$app/Contents/"
+# Sparkle compares build numbers, so they come from the version: 1.2.3 becomes 10203.
+version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+IFS=. read -r major minor patch <<< "$version"
+plutil -replace CFBundleVersion -string "$((major * 10000 + minor * 100 + patch))" "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
 cp -R Resources/Mascot "$app/Contents/Resources/"
-cp LICENSE "$app/Contents/Resources/"
-codesign --force --sign - "$app"
-codesign --verify --strict "$app"
+cp LICENSE THIRD-PARTY-LICENSES.txt "$app/Contents/Resources/"
+# Sparkle installs updates. Its XPC services are only for sandboxed apps, and the headers only for building.
+sparkle="$app/Contents/Frameworks/Sparkle.framework"
+ditto "$(dirname "${binaries[0]}")/Sparkle.framework" "$sparkle"
+rm -rf "$sparkle"/{XPCServices,Headers,PrivateHeaders,Modules} "$sparkle"/Versions/B/{XPCServices,Headers,PrivateHeaders,Modules}
+# Sign from the inside out.
+for part in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle" "$app"; do codesign --force --sign - "$part"; done
+codesign --verify --deep --strict "$app"
 echo "Done: $app"

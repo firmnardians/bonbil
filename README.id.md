@@ -65,6 +65,7 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 - **Lima mata uang.** USD, IDR, KRW, CNY, dan JPY. Totalnya dipisah dan tidak pernah dikonversi.
 - **Lima bahasa.** Inggris, Indonesia, Korea, Tionghoa Sederhana, dan Jepang.
 - **Sesuai seleramu.** Tema terang dan gelap, serta empat warna maskot.
+- **Memperbarui sendiri.** Bonbil memberi tahu saat versi baru siap. Klik **Pasang**, lalu Bonbil terbuka lagi dengan versi terbaru.
 - **Cadangan.** Ekspor daftarmu ke file, lalu impor di Mac lain.
 
 ## Tampilan
@@ -101,7 +102,7 @@ Apple hanya memeriksa aplikasi dari akun pengembang berbayar, dan Bonbil belum m
 2. Buka **Pengaturan Sistem → Privasi & Keamanan**, lalu gulir ke pesan tentang Bonbil.
 3. Klik **Tetap Buka** dan konfirmasi.
 
-Ini cukup dilakukan sekali untuk setiap versi. Unduh Bonbil hanya dari halaman ini. Untuk memeriksa unduhanmu, cocokkan SHA-256-nya dengan file `Bonbil.dmg.sha256` di [halaman rilis](https://github.com/firmnardians/bonbil/releases/latest):
+Ini hanya perlu untuk versi yang kamu unduh sendiri, bukan untuk pembaruan yang dipasang Bonbil. Unduh Bonbil hanya dari halaman ini. Untuk memeriksa unduhanmu, cocokkan SHA-256-nya dengan file `Bonbil.dmg.sha256` di [halaman rilis](https://github.com/firmnardians/bonbil/releases/latest):
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -111,12 +112,13 @@ Lebih suka membuatnya sendiri? Lihat [Build dari kode sumber](#build).
 
 ### Perbarui atau hapus
 
-- **Perbarui:** unduh versi baru dan timpa Bonbil di folder Aplikasi. Data langgananmu tetap ada.
+- **Perbarui:** Bonbil mengunduh versi baru sendiri dan bertanya dulu sebelum memasangnya. Kamu juga bisa memeriksanya di **Pengaturan → Pembaruan**. Data langgananmu tetap ada.
+- **Dari versi 1.1.0 atau lebih lama:** versi ini belum bisa memperbarui sendiri, jadi unduh versi baru sekali lagi dan timpa Bonbil di folder Aplikasi.
 - **Hapus:** pindahkan Bonbil ke Tong Sampah. Untuk menghapus datanya juga, hapus folder `~/Library/Application Support/Bonbil`.
 
 ## Datamu
 
-Bonbil tidak punya akun, server, iklan, atau pelacakan. Aplikasinya sendiri tidak mengakses jaringan. Langgananmu disimpan di Mac sebagai file JSON biasa:
+Bonbil tidak punya akun, server, iklan, atau pelacakan. Bonbil hanya terhubung ke GitHub untuk mencari dan mengunduh versi baru. Daftarmu tidak pernah dikirim, dan ini bisa dimatikan di **Pengaturan → Pembaruan**. Langgananmu disimpan di Mac sebagai file JSON biasa:
 
 ```text
 ~/Library/Application Support/Bonbil/subscriptions.json
@@ -186,7 +188,7 @@ Kalau Bonbil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan o
 
 ## Lisensi
 
-Kodenya tersedia dengan [Lisensi MIT](LICENSE).
+Kodenya tersedia dengan [Lisensi MIT](LICENSE). Pembaruan dipasang oleh [Sparkle](https://sparkle-project.org), yang punya [lisensinya sendiri](THIRD-PARTY-LICENSES.txt).
 
 Nama, maskot, dan ikon Bonbil **tidak** termasuk dalam lisensi itu, dan semua haknya dilindungi. Kamu boleh memakainya tanpa diubah untuk membuat dan menjalankan Bonbil, atau untuk ikut mengembangkan proyek ini. Kalau menerbitkan versimu sendiri, pakai nama, maskot, dan ikon lain.
 

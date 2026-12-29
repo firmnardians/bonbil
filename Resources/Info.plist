@@ -12,10 +12,18 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.1.0</string>
-	<key>CFBundleVersion</key><string>2</string>
+	<key>CFBundleShortVersionString</key><string>1.2.0</string>
+	<!-- Replaced by scripts/build-app.sh with a number made from the version above. -->
+	<key>CFBundleVersion</key><string>1</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>LSUIElement</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
+	<!-- Updates. The private half of this key is explained under "Releasing" in CONTRIBUTING.md. -->
+	<key>SUPublicEDKey</key><string>SJfKl8WH+AkzQJvqoCcDxH4yl8MsdFpn4FZSUUma5hs=</string>
+	<key>SUFeedURL</key><string>https://github.com/firmnardians/bonbil/releases/latest/download/appcast.xml</string>
+	<key>SUScheduledCheckInterval</key><integer>86400</integer>
+	<key>SUVerifyUpdateBeforeExtraction</key><true/>
+	<key>SURequireSignedFeed</key><true/>
+	<key>SURequireFeedBundleIdentifier</key><true/>
 </dict>
 </plist>

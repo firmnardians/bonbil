@@ -19,6 +19,8 @@ final class AppState: ObservableObject {
     @Published var phase: Phase
     @Published var page: Page = .home
     @Published var editing: Editing?
+    /// The version whose changes are shown after an update.
+    @Published var news: String?
 
     init(phase: Phase = .splash) { self.phase = phase }
 }

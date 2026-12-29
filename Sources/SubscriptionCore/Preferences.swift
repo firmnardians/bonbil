@@ -33,6 +33,9 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var reminderHour = 9
     public var showInMenuBar = true
     public var menuBarText = MenuBarText.full
+    public var looksForUpdates = true
+    /// The version whose news was already shown.
+    public var seenVersion = ""
 
     public init() {}
 
@@ -53,10 +56,17 @@ public struct Preferences: Codable, Equatable, Sendable {
         reminderHour = min(23, max(0, read(.reminderHour, reminderHour)))
         showInMenuBar = read(.showInMenuBar, showInMenuBar)
         menuBarText = read(.menuBarText, menuBarText)
+        looksForUpdates = read(.looksForUpdates, looksForUpdates)
+        seenVersion = read(.seenVersion, seenVersion)
     }
 
     /// Bonbil appears in the menu bar only after the introduction is finished.
     public var isMenuBarActive: Bool { onboardingDone && showInMenuBar }
+
+    /// True once after an update. New users see the introduction instead.
+    public func hasNews(in version: String) -> Bool {
+        onboardingDone && seenVersion != version && !language.whatsNew(in: version).isEmpty
+    }
 
     public mutating func toggleOffset(_ offset: Int) {
         if reminderOffsets.contains(offset) {

@@ -65,6 +65,7 @@ Bonbil 是一张住在菜单栏里的小收据。看一眼它的表情，就知�
 - **五种货币。** 支持 USD、IDR、KRW、CNY 和 JPY。各货币分别合计，不做换算。
 - **五种语言。** 英语、印尼语、韩语、简体中文和日语。
 - **随心搭配。** 浅色和深色主题，以及四种吉祥物颜色。
+- **自动更新。** 新版本准备好后，Bonbil 会告诉你。点按**安装**，它就会以最新版本重新打开。
 - **备份。** 将列表导出为文件，再导入到另一台 Mac。
 
 ## 截图
@@ -101,7 +102,7 @@ Apple 只检查付费开发者账号发布的应用，而 Bonbil 目前还没有
 2. 打开**系统设置 → 隐私与安全**（部分版本显示为“隐私与安全性”），向下滚动到有关 Bonbil 的提示。
 3. 点按**仍要打开**并确认。
 
-每个版本只需操作一次。请只从本页面下载 Bonbil。如需校验下载的文件，请将其 SHA-256 与[发布页面](https://github.com/firmnardians/bonbil/releases/latest)中的 `Bonbil.dmg.sha256` 进行对比：
+只有自己下载的版本才需要这样操作，由 Bonbil 安装的更新则不需要。请只从本页面下载 Bonbil。如需校验下载的文件，请将其 SHA-256 与[发布页面](https://github.com/firmnardians/bonbil/releases/latest)中的 `Bonbil.dmg.sha256` 进行对比：
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -111,12 +112,13 @@ shasum -a 256 ~/Downloads/Bonbil.dmg
 
 ### 更新或删除
 
-- **更新：** 下载新版本，替换应用程序文件夹中的 Bonbil。你的订阅数据会保留。
+- **更新：** Bonbil 会自动下载新版本，并在安装前询问你。你也可以在**设置 → 更新**中手动检查。你的订阅数据会保留。
+- **1.1.0 或更早版本：** 这些版本还不能自动更新，请再手动下载一次新版本，替换应用程序文件夹中的 Bonbil。
 - **删除：** 将 Bonbil 移到废纸篓。如需同时删除数据，请删除 `~/Library/Application Support/Bonbil` 文件夹。
 
 ## 你的数据
 
-Bonbil 没有账号、服务器、广告或跟踪，应用本身也不会发起任何网络请求。订阅信息以普通 JSON 文件的形式保存在你的 Mac 上：
+Bonbil 没有账号、服务器、广告或跟踪，它只会连接 GitHub，用来查找和下载新版本。你的列表绝不会被发送，也可以在**设置 → 更新**中关闭此功能。订阅信息以普通 JSON 文件的形式保存在你的 Mac 上：
 
 ```text
 ~/Library/Application Support/Bonbil/subscriptions.json
@@ -186,7 +188,7 @@ open build/Bonbil.app
 
 ## 许可证
 
-代码以 [MIT 许可证](LICENSE)发布。
+代码以 [MIT 许可证](LICENSE)发布。更新由 [Sparkle](https://sparkle-project.org) 安装，它有[自己的许可证](THIRD-PARTY-LICENSES.txt)。
 
 Bonbil 的名称、吉祥物和应用图标**不**在该许可证范围内，保留所有权利。你可以在不修改的前提下，将它们用于构建和运行 Bonbil，或参与本项目。如果要发布自己的版本，请使用不同的名称、吉祥物和图标。
 

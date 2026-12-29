@@ -41,6 +41,25 @@ struct AppFlowTests {
         return delegate
     }
 
+    @Test func newsAfterAnUpdate() async throws {
+        let delegate = launch()
+        delegate.preferences.value.onboardingDone = true
+        delegate.preferences.value.showInMenuBar = false
+        delegate.state.news = "1.2.0"
+        #expect(delegate.window?.attachedSheet == nil)
+        await spin(3)
+        let sheet = try #require(delegate.window?.attachedSheet)
+        try capture(try #require(sheet.contentView), "flow-news")
+        // Return presses the button.
+        let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                windowNumber: sheet.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
+        #expect(sheet.performKeyEquivalent(with: key))
+        await spin(1)
+        #expect(delegate.window?.attachedSheet == nil && delegate.state.news == nil)
+        #expect(delegate.preferences.value.seenVersion == "1.2.0" && !delegate.preferences.value.hasNews(in: "1.2.0"))
+        delegate.window?.close()
+    }
+
     @Test func firstRunAndReopen() async throws {
         let delegate = launch()
         // First launch: the window and the splash, nothing in the menu bar yet.

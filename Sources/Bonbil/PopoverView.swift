@@ -13,14 +13,16 @@ struct PopoverView: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore
     @ObservedObject var reminders: ReminderCenter
+    let updates: Updates
     let openApp: () -> Void
     @ViewState private var page: Page
 
-    init(store: SubscriptionStore, preferences: PreferencesStore, reminders: ReminderCenter,
+    init(store: SubscriptionStore, preferences: PreferencesStore, reminders: ReminderCenter, updates: Updates,
          page: Page = .list, openApp: @escaping () -> Void = {}) {
         self.store = store
         self.preferences = preferences
         self.reminders = reminders
+        self.updates = updates
         self.openApp = openApp
         _page = ViewState(initialValue: page)
     }
@@ -51,7 +53,7 @@ struct PopoverView: View {
     private var list: some View {
         VStack(spacing: 0) {
             header
-            Alerts(store: store, preferences: preferences, reminders: reminders)
+            Alerts(store: store, preferences: preferences, reminders: reminders, updates: updates)
             if store.subscriptions.isEmpty {
                 empty
             } else {

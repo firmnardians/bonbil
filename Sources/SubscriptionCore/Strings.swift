@@ -199,6 +199,54 @@ public extension Language {
     var textNone: String { self("Just Bonbil", "Bonbil saja", "Bonbil만", "仅 Bonbil", "Bonbilだけ") }
     var openAtLogin: String { self("Open at login", "Buka saat login", "로그인 시 열기", "登录时打开", "ログイン時に開く") }
     func loginError(_ e: String) -> String { self("Could not change this setting: \(e)", "Pengaturan ini gagal diubah: \(e)", "설정을 변경하지 못했어요: \(e)", "无法更改此设置：\(e)", "この設定を変更できませんでした：\(e)") }
+    func whatsNewTitle(_ v: String) -> String { self("New in Bonbil \(v)", "Yang baru di Bonbil \(v)", "Bonbil \(v)의 새로운 점", "Bonbil \(v) 的新内容", "Bonbil \(v)の新機能") }
+    /// Shown once after an update. Add the changes that people notice for each release. A version without any shows nothing.
+    func whatsNew(in version: String) -> [Change] {
+        switch version {
+        case "1.2.0": [
+            Change(icon: "arrow.down.circle.fill",
+                   title: self("Update in one click", "Perbarui dengan sekali klik", "클릭 한 번으로 업데이트", "一键更新", "ワンクリックでアップデート"),
+                   detail: self("Bonbil finds and downloads new versions. You only click Install.",
+                                "Bonbil mencari dan mengunduh versi baru. Kamu tinggal klik Pasang.",
+                                "Bonbil이 새 버전을 찾아 다운로드해요. 설치만 클릭하면 돼요.",
+                                "Bonbil 会查找并下载新版本，你只需点按“安装”。",
+                                "Bonbilが新しいバージョンを見つけてダウンロードします。あとは「インストール」をクリックするだけです。")),
+            Change(icon: "sparkles",
+                   title: self("News after every update", "Kabar setelah tiap pembaruan", "업데이트 후 새 소식", "每次更新后的新消息", "アップデート後のお知らせ"),
+                   detail: self("What changed is shown here once, in your language.",
+                                "Perubahannya ditampilkan sekali di sini, dalam bahasamu.",
+                                "달라진 점을 여기에서 한 번, 내 언어로 보여 줘요.",
+                                "这里会用你的语言显示一次更新内容。",
+                                "変更点をここで一度だけ、お使いの言語でお知らせします。")),
+        ]
+        default: []
+        }
+    }
+    var updates: String { self("Updates", "Pembaruan", "업데이트", "更新", "アップデート") }
+    var updateAutomatically: String { self("Look for new versions", "Cari versi baru", "새 버전 자동 확인", "自动查找新版本", "新しいバージョンを自動で確認") }
+    var updateNote: String {
+        self("Bonbil asks GitHub when it opens, and then once a day. Your list is never sent.",
+             "Bonbil bertanya ke GitHub saat dibuka, lalu sekali sehari. Daftarmu tidak pernah dikirim.",
+             "Bonbil을 열 때와 하루에 한 번 GitHub에 확인해요. 내 목록은 보내지 않아요.",
+             "Bonbil 会在打开时以及每天一次向 GitHub 查询，绝不会发送你的列表。",
+             "起動時と1日1回、GitHubに確認します。サブスクの一覧は送信しません。")
+    }
+    func updateReady(_ v: String) -> String { self("Bonbil \(v) is ready to install", "Bonbil \(v) siap dipasang", "Bonbil \(v) 설치 준비가 됐어요", "Bonbil \(v) 可以安装了", "Bonbil \(v)をインストールできます") }
+    var install: String { self("Install", "Pasang", "설치", "安装", "インストール") }
+    var checkNow: String { self("Check now", "Periksa", "지금 확인", "立即检查", "今すぐ確認") }
+    var checkForUpdates: String { self("Check for Updates…", "Periksa Pembaruan…", "업데이트 확인…", "检查更新…", "アップデートを確認…") }
+    var checking: String { self("Checking…", "Memeriksa…", "확인 중…", "正在检查…", "確認中…") }
+    var upToDate: String { self("You have the newest version", "Ini versi terbaru", "최신 버전이에요", "已是最新版本", "最新バージョンです") }
+    func downloading(_ percent: Int) -> String { self("Downloading… \(percent)%", "Mengunduh… \(percent)%", "다운로드 중… \(percent)%", "正在下载… \(percent)%", "ダウンロード中… \(percent)%") }
+    var installing: String { self("Installing. Bonbil opens again in a moment.", "Sedang dipasang. Bonbil akan terbuka sendiri sesaat lagi.", "설치 중이에요. 곧 Bonbil이 다시 열려요.", "正在安装，Bonbil 马上会重新打开。", "インストール中です。まもなくBonbilが開き直します。") }
+    var checkFailed: String { self("Could not check. Is the internet on?", "Gagal memeriksa. Apakah internet menyala?", "확인하지 못했어요. 인터넷을 확인해 주세요.", "检查失败，请确认网络连接。", "確認できませんでした。インターネット接続を確かめてください。") }
+    var installFailed: String {
+        self("Could not install. Move Bonbil to the Applications folder, then try again.",
+             "Gagal dipasang. Pindahkan Bonbil ke folder Aplikasi, lalu coba lagi.",
+             "설치하지 못했어요. Bonbil을 응용 프로그램 폴더로 옮긴 뒤 다시 시도해 주세요.",
+             "安装失败。请将 Bonbil 移到“应用程序”文件夹后重试。",
+             "インストールできませんでした。Bonbilをアプリケーションフォルダに移してから、もう一度お試しください。")
+    }
     var data: String { self("Data", "Data", "데이터", "数据", "データ") }
     var dataHereTitle: String { self("Saved only on this Mac", "Tersimpan hanya di Mac ini", "이 Mac에만 저장돼요", "只保存在这台 Mac 上", "このMacだけに保存") }
     var dataHere: String {
@@ -258,4 +306,9 @@ public extension Language {
     var selectAll: String { self("Select All", "Pilih Semua", "전체 선택", "全选", "すべてを選択") }
     var window: String { self("Window", "Jendela", "윈도우", "窗口", "ウインドウ") }
     var minimize: String { self("Minimize", "Kecilkan", "최소화", "最小化", "しまう") }
+}
+
+/// One change in a new version of Bonbil.
+public struct Change: Equatable, Sendable {
+    public let icon, title, detail: String
 }

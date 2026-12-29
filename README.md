@@ -65,6 +65,7 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 - **Five currencies.** USD, IDR, KRW, CNY and JPY. Totals are kept apart and never converted.
 - **Five languages.** English, Indonesian, Korean, Simplified Chinese and Japanese.
 - **Make it yours.** Light and dark themes, and four mascot colors.
+- **Updates itself.** Bonbil tells you when a new version is ready. Click **Install** and it opens again, up to date.
 - **Backups.** Export your list to a file and import it on another Mac.
 
 ## Screenshots
@@ -97,7 +98,7 @@ Apple only checks apps from paid developer accounts, and Bonbil does not have on
 2. Open **System Settings → Privacy & Security** and scroll down to the message about Bonbil.
 3. Click **Open Anyway** and confirm.
 
-You only need to do this once per version. Download Bonbil only from this page. To check your download, compare its SHA-256 with the `Bonbil.dmg.sha256` file in the [release](https://github.com/firmnardians/bonbil/releases/latest):
+You only need this for a version you download yourself, not for updates that Bonbil installs. Download Bonbil only from this page. To check your download, compare its SHA-256 with the `Bonbil.dmg.sha256` file in the [release](https://github.com/firmnardians/bonbil/releases/latest):
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -107,12 +108,13 @@ Prefer to build it yourself? See [Build from source](#build-from-source).
 
 ### Update or remove
 
-- **Update:** download the new version and replace Bonbil in Applications. Your subscriptions stay.
+- **Update:** Bonbil downloads new versions by itself and asks before it installs them. You can also check in **Settings → Updates**. Your subscriptions stay.
+- **From version 1.1.0 or older:** these cannot update themselves yet, so download the new version once and replace Bonbil in Applications.
 - **Remove:** move Bonbil to the Trash. To delete your data as well, remove the folder `~/Library/Application Support/Bonbil`.
 
 ## Your data
 
-Bonbil has no account, no server, no ads and no tracking. The app makes no network requests of its own. Your subscriptions are saved in plain JSON files on your Mac:
+Bonbil has no account, no server, no ads and no tracking. The only thing it connects to is GitHub, to look for a new version and download it. Your list is never sent, and you can turn this off in **Settings → Updates**. Your subscriptions are saved in plain JSON files on your Mac:
 
 ```text
 ~/Library/Application Support/Bonbil/subscriptions.json
@@ -180,7 +182,7 @@ If Bonbil helps you, a star on this repository helps other people find it.
 
 ## License
 
-The code is available under the [MIT License](LICENSE).
+The code is available under the [MIT License](LICENSE). Updates are installed by [Sparkle](https://sparkle-project.org), which has [its own license](THIRD-PARTY-LICENSES.txt).
 
 The Bonbil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawing in `design/mascot.py` and `design/export.py`.
 

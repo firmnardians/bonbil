@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Bonbil looks for new versions, downloads them and installs them when you click Install
+- New Updates section in Settings, where you can check by hand or turn this off
+- After an update, Bonbil shows once what is new
+
 ## 1.1.0
 
 - Calendar page that shows each bill on its date, with the total for the month

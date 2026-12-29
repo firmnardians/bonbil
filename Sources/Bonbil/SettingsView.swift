@@ -18,6 +18,7 @@ struct SettingsView: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore
     @ObservedObject var reminders: ReminderCenter
+    @ObservedObject var updates: Updates
     @Environment(\.lang) private var lang
 
     var body: some View {
@@ -27,6 +28,7 @@ struct SettingsView: View {
                 appearance.enter(.unfold)
                 reminderSettings.enter(.unfold, 2)
                 menuBar.enter(.unfold, 4)
+                if updates.isAvailable { updateSettings.enter(.unfold, 5) }
                 data.enter(.unfold, 6)
             }
             .padding(24)
@@ -131,6 +133,33 @@ struct SettingsView: View {
         }
     }
 
+    private var updateSettings: some View {
+        section(lang.updates) {
+            row("sparkles", lang.updateAutomatically, detail: lang.updateNote) {
+                toggle(lang.updateAutomatically, $preferences.value.looksForUpdates)
+            }
+            row("info.circle.fill", "\(lang.version) \(version ?? "")", detail: updateStatus, last: true) {
+                switch updates.phase {
+                case .ready: Button(lang.install, action: updates.install).buttonStyle(.pill(.filled, .small))
+                case .checking, .downloading, .installing: ProgressView().controlSize(.small)
+                case .idle, .upToDate, .failed: Button(lang.checkNow, action: updates.check).buttonStyle(.pill(.soft, .small))
+                }
+            }
+        }
+    }
+
+    private var updateStatus: String? {
+        switch updates.phase {
+        case .idle: nil
+        case .checking: lang.checking
+        case .upToDate: lang.upToDate
+        case .downloading(let part): lang.downloading(Int((part * 100).rounded()))
+        case .ready(let version): lang.updateReady(version)
+        case .installing: lang.installing
+        case .failed(let whileInstalling): whileInstalling ? lang.installFailed : lang.checkFailed
+        }
+    }
+
     private var data: some View {
         section(lang.data) {
             row("externaldrive.fill", lang.backup) {
@@ -139,10 +168,10 @@ struct SettingsView: View {
                     Button(lang.importFile) { Backup.restore(store, lang) }.buttonStyle(.pill(.soft, .small))
                 }
             }
-            row("hand.wave.fill", lang.introduction, last: version == nil) {
+            row("hand.wave.fill", lang.introduction, last: version == nil || updates.isAvailable) {
                 Button(lang.replay) { state.phase = .onboarding }.buttonStyle(.pill(.soft, .small))
             }
-            if let version {
+            if let version, !updates.isAvailable {
                 row("info.circle.fill", lang.version, last: true) { Text(version).font(.bonbil(13)).foregroundStyle(.secondary) }
             }
         } footer: {
