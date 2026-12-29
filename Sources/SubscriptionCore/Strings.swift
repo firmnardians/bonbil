@@ -225,7 +225,15 @@ public extension Language {
     var textToday: String { self("Today only", "Hari ini saja", "오늘만", "仅今天", "今日のみ") }
     var textNone: String { self("Just Bonbil", "Bonbil saja", "Bonbil만", "仅 Bonbil", "Bonbilだけ") }
     var openAtLogin: String { self("Open at login", "Buka saat login", "로그인 시 열기", "登录时打开", "ログイン時に開く") }
-    func loginError(_ e: String) -> String { self("Could not change this setting: \(e)", "Pengaturan ini gagal diubah: \(e)", "설정을 변경하지 못했어요: \(e)", "无法更改此设置：\(e)", "この設定を変更できませんでした：\(e)") }
+    var loginBlocked: String { self("Remove the old Bonbil first", "Hapus Bonbil yang lama dulu", "이전 Bonbil을 먼저 삭제하세요", "请先移除旧的 Bonbil", "先に古いBonbilを削除してください") }
+    var loginBlockedHelp: String {
+        self("Your Mac still remembers another copy. Select Bonbil in the login list, click −, then turn this on again.",
+             "Mac masih mengingat salinan lain. Pilih Bonbil di daftar login, klik −, lalu nyalakan lagi di sini.",
+             "Mac이 다른 Bonbil을 기억하고 있어요. 로그인 항목에서 Bonbil을 선택하고 −를 클릭한 다음 다시 켜 주세요.",
+             "这台 Mac 还记着另一个 Bonbil。请在登录项中选择 Bonbil，点按 −，然后重新打开此选项。",
+             "Macが別のBonbilを記憶しています。ログイン項目でBonbilを選んで「−」をクリックし、もう一度オンにしてください。")
+    }
+    var openList: String { self("Open list", "Buka daftar", "목록 열기", "打开列表", "一覧を開く") }
     func whatsNewTitle(_ v: String) -> String { self("New in Bonbil \(v)", "Yang baru di Bonbil \(v)", "Bonbil \(v)의 새로운 점", "Bonbil \(v) 的新内容", "Bonbil \(v)の新機能") }
     /// Shown once after an update. Add the changes that people notice for each release. A version without any shows nothing.
     func whatsNew(in version: String) -> [Change] {

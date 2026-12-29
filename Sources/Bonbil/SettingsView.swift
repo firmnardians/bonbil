@@ -125,10 +125,14 @@ struct SettingsView: View {
                     }
                     .labelsHidden().fixedSize()
                 }
-                row("power", lang.openAtLogin, last: true) {
+                row("power", lang.openAtLogin, last: !reminders.isLoginBlocked) {
                     toggle(lang.openAtLogin, Binding(get: { reminders.opensAtLogin }, set: { reminders.setOpensAtLogin($0) }))
                 }
-                if let error = reminders.loginError { note(error, isError: true) }
+                if reminders.isLoginBlocked {
+                    row("exclamationmark.triangle.fill", lang.loginBlocked, detail: lang.loginBlockedHelp, last: true) {
+                        Button(lang.openList, action: reminders.openLoginItems).buttonStyle(.pill(.soft, .small))
+                    }
+                }
             }
         }
     }

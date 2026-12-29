@@ -7,7 +7,8 @@ import UserNotifications
 final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     @Published private(set) var isDenied = false
     @Published private(set) var opensAtLogin = false
-    @Published private(set) var loginError: String?
+    /// macOS refuses a copy of Bonbil while its login list still holds another copy from a different folder.
+    @Published var isLoginBlocked = false
 
     var onOpen: (() -> Void)?
     private let store: SubscriptionStore
@@ -111,13 +112,15 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
     func setOpensAtLogin(_ on: Bool) {
         do {
             on ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister()
-            loginError = nil
+            isLoginBlocked = false
         } catch {
-            loginError = lang.loginError(error.localizedDescription)
+            isLoginBlocked = on && SMAppService.mainApp.status != .requiresApproval
         }
         opensAtLogin = SMAppService.mainApp.status == .enabled
         if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
+
+    func openLoginItems() { SMAppService.openSystemSettingsLoginItems() }
 
     func openNotificationSettings() {
         let id = Bundle.main.bundleIdentifier ?? ""

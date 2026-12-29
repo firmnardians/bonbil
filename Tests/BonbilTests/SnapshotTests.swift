@@ -67,11 +67,13 @@ struct SnapshotTests {
     }
 
     private func root(_ store: SubscriptionStore, _ preferences: PreferencesStore, _ phase: AppState.Phase,
-                      _ page: AppState.Page = .home, size: NSSize = RootView.size, updates: Updates? = nil) -> NSView {
+                      _ page: AppState.Page = .home, size: NSSize = RootView.size, updates: Updates? = nil, loginBlocked: Bool = false) -> NSView {
         let state = AppState(phase: phase)
+        let reminders = ReminderCenter(store: store, preferences: preferences)
+        reminders.isLoginBlocked = loginBlocked
         state.page = page
         return host(RootView(state: state, store: store, preferences: preferences,
-                             reminders: ReminderCenter(store: store, preferences: preferences), updates: updates ?? Updates(), finishOnboarding: {}), size)
+                             reminders: reminders, updates: updates ?? Updates(), finishOnboarding: {}), size)
     }
 
     private func form(_ sub: SubscriptionCore.Subscription?, _ p: PreferencesStore, calendar: Bool = false) -> NSView {
@@ -199,7 +201,7 @@ struct SnapshotTests {
         }
         for language in Language.allCases {
             try await write(root(store, prefs { $0.language = language }, .main, .settings, size: NSSize(width: 760, height: 1240),
-                                 updates: Updates(phase: .upToDate, isAvailable: true)), "update-note-\(language.rawValue)", active: true)
+                                 updates: Updates(phase: .upToDate, isAvailable: true), loginBlocked: true), "update-note-\(language.rawValue)", active: true)
         }
         let phases: [(String, Updates.Phase)] = [("idle", .idle), ("newest", .upToDate), ("downloading", .downloading(0.42)), ("ready", .ready(version: "1.2.0")),
                                                  ("installing", .installing), ("offline", .failed(whileInstalling: false)), ("failed", .failed(whileInstalling: true))]
