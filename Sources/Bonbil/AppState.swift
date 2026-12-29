@@ -8,7 +8,7 @@ typealias DueSection = SubscriptionCore.Section
 @MainActor
 final class AppState: ObservableObject {
     enum Phase { case splash, onboarding, main }
-    enum Page: CaseIterable { case home, subscriptions, settings, support }
+    enum Page: CaseIterable { case home, subscriptions, calendar, settings, support }
 
     /// The sheet for adding or editing a subscription in the main window.
     struct Editing: Identifiable {

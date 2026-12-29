@@ -11,10 +11,11 @@ struct SectionedList: View {
     var body: some View {
         ScrollView {
             // Not a LazyVStack: it does not redraw cards that move to another group, such as after a date change.
+            let shown = DueSection.allCases.flatMap { store.items(in: $0).filter(matches) }.map(\.id)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(DueSection.allCases, id: \.self) { section in
                     let items = store.items(in: section).filter(matches)
-                    if !items.isEmpty {
+                    if let first = items.first.flatMap({ shown.firstIndex(of: $0.id) }) {
                         HStack {
                             Text(Wording.section(section, lang)).foregroundStyle(section == .overdue ? Color.red : .primary)
                             Spacer()
@@ -22,7 +23,10 @@ struct SectionedList: View {
                         }
                         .font(.bonbil(13, .bold))
                         .padding(.horizontal, 4).padding(.top, 8)
-                        ForEach(items) { sub in SubscriptionRow(sub: sub, store: store) { edit(sub) } }
+                        .enter(.slide, first)
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, sub in
+                            SubscriptionRow(sub: sub, store: store) { edit(sub) }.enter(.slide, first + index)
+                        }
                     }
                 }
             }

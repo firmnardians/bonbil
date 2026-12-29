@@ -73,6 +73,48 @@ private func tempDir() -> URL {
     }
 }
 
+@Suite struct BillTests {
+    private func days(_ sub: Subscription, _ year: Int, _ month: Int) -> [Int] {
+        Bill.inMonth(of: Day(year, month, 15), [sub]).map(\.day.day)
+    }
+
+    @Test func monthlyClampsToMonthEnd() {
+        let rent = sub(due: Day(2026, 12, 31))
+        #expect(days(rent, 2026, 11) == [] && days(rent, 2026, 12) == [31] && days(rent, 2027, 2) == [28] && days(rent, 2027, 3) == [31])
+    }
+
+    @Test func longCyclesSkipMonths() {
+        let quarterly = sub("A", 1, .usd, Cycle(3, .month), due: Day(2026, 11, 5))
+        #expect((1...12).filter { !days(quarterly, 2027, $0).isEmpty } == [2, 5, 8, 11])
+        let yearly = sub("B", 1, .usd, Cycle(1, .year), due: Day(2028, 2, 29))
+        #expect(days(yearly, 2028, 2) == [29] && days(yearly, 2029, 2) == [28] && days(yearly, 2032, 2) == [29] && days(yearly, 2029, 3) == [])
+    }
+
+    @Test func weeklyAndDailyRepeatWithinTheMonth() {
+        let weekly = sub("A", 1, .usd, Cycle(1, .week), due: Day(2026, 12, 29))
+        #expect(days(weekly, 2026, 12) == [29] && days(weekly, 2027, 1) == [5, 12, 19, 26] && days(weekly, 2027, 2) == [2, 9, 16, 23])
+        let tenDays = sub("B", 1, .usd, Cycle(10, .day), due: Day(2026, 12, 29))
+        #expect(days(tenDays, 2027, 1) == [8, 18, 28] && days(sub("C", 1, .usd, Cycle(1, .day), due: Day(2026, 12, 29)), 2027, 1) == Array(1...31))
+    }
+
+    /// The calendar must agree with the due dates used everywhere else in the app.
+    @Test(arguments: [Cycle(1, .month), Cycle(3, .month), Cycle(1, .year), Cycle(2, .week), Cycle(45, .day)])
+    func matchesDueDatesAndSkipsPaidOnes(cycle: Cycle) {
+        var item = sub("A", 1, .usd, cycle, due: Day(2026, 1, 31))
+        for _ in 0..<30 {
+            let due = item.due
+            #expect(Bill.inMonth(of: due, [item]).first?.day == due)
+            item.markPaid()
+            #expect(!Bill.inMonth(of: due, [item]).contains { $0.day <= due })
+        }
+    }
+
+    @Test func sortsByDayThenName() {
+        let bills = Bill.inMonth(of: Day(2027, 1, 1), [sub("B", due: Day(2027, 1, 9)), sub("C", due: Day(2027, 1, 2)), sub("A", due: Day(2027, 1, 9))])
+        #expect(bills.map(\.subscription.name) == ["C", "A", "B"] && Set(bills.map(\.id)).count == 3)
+    }
+}
+
 @Suite struct TextTests {
     @Test(arguments: [("350000", "350000"), ("350.000", "350000"), ("Rp 1.250.000", "1250000"), ("12.50", "12.5"),
                       ("12,5", "12.5"), ("$1,200.50", "1200.5"), ("1.200,50", "1200.5"), ("0", "0")])

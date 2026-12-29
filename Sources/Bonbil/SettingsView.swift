@@ -24,10 +24,10 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(lang.settings).font(.bonbil(24, .bold))
-                appearance
-                reminderSettings
-                menuBar
-                data
+                appearance.enter(.unfold)
+                reminderSettings.enter(.unfold, 2)
+                menuBar.enter(.unfold, 4)
+                data.enter(.unfold, 6)
             }
             .padding(24)
             .frame(maxWidth: 640)

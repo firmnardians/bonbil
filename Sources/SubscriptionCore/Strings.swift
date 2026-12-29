@@ -27,6 +27,7 @@ public extension Language {
     }
     var home: String { self("Home", "Beranda", "홈", "主页", "ホーム") }
     var subscriptions: String { self("Subscriptions", "Langganan", "구독", "订阅", "サブスク") }
+    var calendar: String { self("Calendar", "Kalender", "캘린더", "日历", "カレンダー") }
     var settings: String { self("Settings", "Pengaturan", "설정", "设置", "設定") }
     var support: String { self("Support Bonbil", "Dukung Bonbil", "Bonbil 응원하기", "支持 Bonbil", "Bonbilを応援") }
     var notificationsOff: String { self("Notifications are off for Bonbil.", "Notifikasi dimatikan untuk Bonbil.", "Bonbil 알림이 꺼져 있어요.", "Bonbil 的通知已关闭。", "Bonbilの通知がオフです。") }
@@ -46,6 +47,10 @@ public extension Language {
     func daysLate(_ n: Int) -> String { self("\(n) day\(s(n)) late", "Telat \(n) hari", "\(n)일 지남", "逾期 \(n) 天", "\(n)日超過") }
     func inDays(_ n: Int) -> String { self("In \(n) day\(s(n))", "\(n) hari lagi", "\(n)일 후", "\(n) 天后", "\(n)日後") }
     func bills(_ n: Int) -> String { self("\(n) bill\(s(n))", "\(n) tagihan", "\(n)건", "\(n) 笔", "\(n)件") }
+
+    func dueIn(month: String) -> String { self("Due in \(month)", "Tagihan \(month)", "\(month) 결제", "\(month)账单", "\(month)の支払い") }
+    var noBillsThisMonth: String { self("No bills this month", "Tidak ada tagihan bulan ini", "이 달에는 결제할 게 없어요", "本月没有账单", "この月の支払いはありません") }
+    var showWholeMonth: String { self("Show the whole month", "Tampilkan sebulan penuh", "한 달 전체 보기", "显示整个月", "1か月分を表示") }
 
     func unitName(_ unit: Cycle.Unit) -> String {
         switch unit {

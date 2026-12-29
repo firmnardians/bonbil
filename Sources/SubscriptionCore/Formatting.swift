@@ -69,6 +69,10 @@ public enum Wording {
     public static func longDate(_ day: Day, _ lang: Language) -> String { format(day, "EEEEdMMMMyyyy", lang) }
     public static func month(_ day: Day, _ lang: Language) -> String { format(day, "MMMMyyyy", lang) }
 
+    public static func monthName(_ day: Day, _ lang: Language) -> String { format(day, "LLLL", lang) }
+    /// Without the year, for places that already show it.
+    public static func shortDate(_ day: Day, _ lang: Language) -> String { format(day, "EEEdMMM", lang) }
+
     /// "$24 / month", "Rp 540.000 / 3 tahun" (in Indonesian).
     public static func price(_ sub: Subscription, _ lang: Language) -> String {
         let cycle = sub.cycle.count == 1 ? lang.unitName(sub.cycle.unit) : lang.duration(sub.cycle.count, sub.cycle.unit)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Calendar page that shows each bill on its date, with the total for the month
+- Small animations when a page opens; they follow the Reduce Motion setting
+
 ## 1.0.0
 
 The first release of Bonbil.

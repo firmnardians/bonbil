@@ -39,6 +39,12 @@ struct RootView: View {
     }
 }
 
+/// Where the selected sidebar item is.
+private struct SelectedItemKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
+}
+
 struct MainView: View {
     @ObservedObject var state: AppState
     @ObservedObject var store: SubscriptionStore
@@ -46,18 +52,23 @@ struct MainView: View {
     @ObservedObject var reminders: ReminderCenter
     @Environment(\.lang) private var lang
     @Environment(\.mascotColor) private var color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
             sidebar
             VStack(spacing: 0) {
                 Alerts(store: store, preferences: preferences, reminders: reminders).padding(.top, 14)
-                switch state.page {
-                case .home: HomeView(state: state, store: store, preferences: preferences)
-                case .subscriptions: SubscriptionsView(state: state, store: store)
-                case .settings: SettingsView(state: state, store: store, preferences: preferences, reminders: reminders)
-                case .support: SupportView()
+                Group {
+                    switch state.page {
+                    case .home: HomeView(state: state, store: store, preferences: preferences)
+                    case .subscriptions: SubscriptionsView(state: state, store: store)
+                    case .calendar: CalendarView(state: state, store: store)
+                    case .settings: SettingsView(state: state, store: store, preferences: preferences, reminders: reminders)
+                    case .support: SupportView()
+                    }
                 }
+                .pageEntrance().id(state.page)
                 if let paid = store.lastPaid, state.page == .home || state.page == .subscriptions { UndoBar(paid: paid, store: store) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -80,9 +91,21 @@ struct MainView: View {
         VStack(alignment: .leading, spacing: 5) {
             item(.home, lang.home, "house.fill")
             item(.subscriptions, lang.subscriptions, "creditcard.fill")
+            item(.calendar, lang.calendar, "calendar")
             item(.settings, lang.settings, "gearshape.fill")
             Spacer()
             item(.support, lang.support, "heart.fill")
+        }
+        // One capsule behind all items, which glides to the selected one. Only its offset moves, so the page is not laid out again.
+        .backgroundPreferenceValue(SelectedItemKey.self) { anchor in
+            GeometryReader { space in
+                if let anchor {
+                    Capsule().fill(color.accent.gradient)
+                        .frame(width: space[anchor].width, height: space[anchor].height)
+                        .offset(x: space[anchor].minX, y: space[anchor].minY)
+                        .animation(reduceMotion ? nil : .spring(duration: 0.34, bounce: 0.2), value: state.page)
+                }
+            }
         }
         .padding(.horizontal, 12).padding(.top, 52).padding(.bottom, 16)
         .frame(width: 196)
@@ -93,13 +116,15 @@ struct MainView: View {
         let selected = state.page == page
         return Button { state.page = page } label: {
             HStack(spacing: 10) {
-                Image(systemName: icon).font(.system(size: 13, weight: .semibold)).frame(width: 20)
+                SidebarIcon(page: page, name: icon, selected: selected)
                 Text(title).font(.bonbil(14, .semibold)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12).padding(.vertical, 9)
             .foregroundStyle(selected ? Color.white : .primary.opacity(0.8))
-            .background(Capsule().fill(selected ? AnyShapeStyle(color.accent.gradient) : AnyShapeStyle(.clear)))
+            // Turns white when the capsule arrives, not before.
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.12).delay(selected ? 0.1 : 0), value: selected)
+            .anchorPreference(key: SelectedItemKey.self, value: .bounds) { selected ? $0 : nil }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -29,16 +29,19 @@ struct HomeView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.bottom, 4)
+                .enter(.rise)
                 if !store.subscriptions.isEmpty {
                     HStack(spacing: 12) {
                         summary(lang.toPayNow, due, highlighted: !due.isEmpty)
                         summary(lang.next7Days, week, highlighted: false)
                     }
+                    .enter(.rise, 2)
                     if due.isEmpty && week.isEmpty, let next = store.sorted.first {
                         Text(lang.upNext(next.name, Wording.date(next.due, lang))).font(.bonbil(14)).foregroundStyle(.secondary)
+                            .enter(.rise, 3)
                     }
-                    ForEach(due + week) { sub in
-                        SubscriptionRow(sub: sub, store: store) { state.editing = .init(subscription: sub) }
+                    ForEach(Array((due + week).enumerated()), id: \.element.id) { index, sub in
+                        SubscriptionRow(sub: sub, store: store) { state.editing = .init(subscription: sub) }.enter(.rise, index + 4)
                     }
                 }
             }
@@ -51,6 +54,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.bonbil(13, .semibold)).opacity(0.8)
             Text(items.isEmpty ? "–" : Money.total(items)).font(.bonbil(21, .bold)).minimumScaleFactor(0.6).lineLimit(1)
+                .contentTransition(.numericText())
             Text(lang.bills(items.count)).font(.bonbil(12)).opacity(0.75)
         }
         .foregroundStyle(highlighted ? Color.white : .primary)
@@ -104,6 +108,7 @@ struct SubscriptionsView: View {
             BonbilView(mood: mood, size: 140, alive: true)
             Text(text).font(.bonbil(15)).foregroundStyle(.secondary)
         }
+        .enter(.rise)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -120,9 +125,9 @@ struct SupportView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            BonbilView(mood: .happy, size: 170, alive: true)
-            Text(lang.support).font(.bonbil(26, .bold))
-            Text(lang.supportBody).font(.bonbil(15)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            BonbilView(mood: .happy, size: 170, alive: true).enter(.hop)
+            Text(lang.support).font(.bonbil(26, .bold)).enter(.rise, 2)
+            Text(lang.supportBody).font(.bonbil(15)).foregroundStyle(.secondary).multilineTextAlignment(.center).enter(.rise, 3)
             VStack(spacing: 10) {
                 if let url = SupportLinks.donate {
                     Button { NSWorkspace.shared.open(url) } label: { Label(lang.buyCoffee, systemImage: "cup.and.saucer.fill") }
@@ -142,6 +147,7 @@ struct SupportView: View {
                 }
             }
             .frame(width: 300).padding(.top, 8)
+            .enter(.rise, 5)
         }
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

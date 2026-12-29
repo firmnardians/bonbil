@@ -36,7 +36,7 @@ struct SnapshotTests {
         @objc var hasMainAppearance: Bool { true }
     }
 
-    private func write(_ view: NSView, _ name: String, dark: Bool = false, wait: Double = 0.4,
+    private func write(_ view: NSView, _ name: String, dark: Bool = false, wait: Double = 1,
                        active: Bool = false, clear: Bool = false) async throws {
         let window = (active ? ActiveWindow.self : NSWindow.self)
             .init(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -109,6 +109,22 @@ struct SnapshotTests {
             // A tall window, so the Data section at the bottom is visible too.
             try await write(root(store, prefs { $0.language = language; $0.mascotColor = .pink }, .main, .settings, size: NSSize(width: 860, height: 1240)),
                             "settings-full-\(language.rawValue)", dark: language == .en)
+        }
+    }
+
+    @Test func calendar() async throws {
+        let store = makeStore(filled: true), small = NSSize(width: 760, height: 560)
+        store.save(.init(name: "Gym", amount: 9, currency: .usd, cycle: Cycle(1, .week), due: Day(2026, 12, 30)))
+        for language in Language.allCases {
+            try await write(root(store, prefs { $0.language = language }, .main, .calendar), "calendar-\(language.rawValue)", dark: language == .ko)
+        }
+        try await write(root(store, prefs { $0.language = .id; $0.mascotColor = .pink }, .main, .calendar, size: small), "calendar-small")
+        try await write(root(store, prefs { $0.language = .en; $0.mascotColor = .blue }, .main, .calendar, size: NSSize(width: 1400, height: 900)), "calendar-large")
+        try await write(root(makeStore(filled: false), prefs { $0.language = .en }, .main, .calendar), "calendar-empty")
+        for (name, month, selected) in [("next", Day(2027, 1, 1), Day?.none), ("selected", Day(2027, 1, 1), Day(2027, 1, 27)), ("quiet", Day(2026, 11, 1), nil)] {
+            let p = prefs { $0.language = .en; $0.mascotColor = .purple }
+            let view = CalendarView(state: AppState(phase: .main), store: store, month: month, selected: selected)
+            try await write(host(view.background(SoftBackground()).bonbilStyle(p.value), NSSize(width: 664, height: 606)), "calendar-\(name)")
         }
     }
 

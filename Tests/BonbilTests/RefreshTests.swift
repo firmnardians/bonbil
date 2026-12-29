@@ -8,7 +8,7 @@ import Testing
 /// SNAPSHOT_DIR=/tmp/x swift test --filter RefreshTests
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil), .serialized)
 struct RefreshTests {
-    enum Screen: String, CaseIterable { case subscriptions, home, popover }
+    enum Screen: String, CaseIterable { case subscriptions, home, calendar, popover }
     enum Change: String, CaseIterable { case price, dateToOtherSection, paid, delete }
 
     private let today = Day(2026, 12, 29)
@@ -19,9 +19,9 @@ struct RefreshTests {
         switch screen {
         case .popover:
             (view, size) = (AnyView(PopoverView(store: store, preferences: preferences, reminders: reminders)), PopoverView.size)
-        case .home, .subscriptions:
+        case .home, .subscriptions, .calendar:
             let state = AppState(phase: .main)
-            state.page = screen == .home ? .home : .subscriptions
+            state.page = screen == .home ? .home : screen == .calendar ? .calendar : .subscriptions
             (view, size) = (AnyView(RootView(state: state, store: store, preferences: preferences, reminders: reminders, finishOnboarding: {})), RootView.size)
         }
         let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
@@ -49,6 +49,7 @@ struct RefreshTests {
     // One test per screen, so they can run at the same time in separate processes.
     @Test(arguments: Change.allCases) func subscriptionsPage(change: Change) async throws { try await updatesInPlace(.subscriptions, change) }
     @Test(arguments: Change.allCases) func homePage(change: Change) async throws { try await updatesInPlace(.home, change) }
+    @Test(arguments: Change.allCases) func calendarPage(change: Change) async throws { try await updatesInPlace(.calendar, change) }
     @Test(arguments: Change.allCases) func menuBarList(change: Change) async throws { try await updatesInPlace(.popover, change) }
 
     private func updatesInPlace(_ screen: Screen, _ change: Change) async throws {
@@ -57,9 +58,9 @@ struct RefreshTests {
         let store = SubscriptionStore(directory: dir, today: today), preferences = PreferencesStore(directory: dir)
         preferences.value.onboardingDone = true
         store.save(.init(name: "Domain", amount: 500, currency: .usd, cycle: Cycle(1, .month), due: today))
-        store.save(.init(name: "Music", amount: 55000, currency: .idr, cycle: Cycle(1, .month), due: today.adding(3, .day)))
+        store.save(.init(name: "Music", amount: 55000, currency: .idr, cycle: Cycle(1, .month), due: today.adding(2, .day)))
         let open = window(screen, store, preferences)
-        await spin(0.3)
+        await spin(0.9)
         let before = try pixels(open, screen, "\(screen)-\(change)-before")
 
         var sub = store.subscriptions[0]
@@ -72,10 +73,67 @@ struct RefreshTests {
         await spin(0.7)
         let after = try pixels(open, screen, "\(screen)-\(change)-after")
         let fresh = window(screen, store, preferences)
-        await spin(0.3)
+        await spin(0.9)
         let expected = try pixels(fresh, screen, "\(screen)-\(change)-fresh")
         #expect(after != before)
         #expect(after == expected, "\(screen) still shows old data after \(change)")
+    }
+
+    /// Real clicks on the calendar: next month, a date, close the date, and back to today.
+    @Test func calendarClicks() async throws {
+        let store = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-refresh-\(UUID().uuidString)"), today: today)
+        store.save(.init(name: "Music", amount: 9, currency: .usd, cycle: Cycle(1, .month), due: today.adding(-2, .day)))
+        store.save(.init(name: "Internet", amount: 45, currency: .usd, cycle: Cycle(1, .month), due: today))
+        let size = NSSize(width: 664, height: 606), january = Day(2027, 1, 1)
+        func window(_ month: Day? = nil, _ selected: Day? = nil) -> NSWindow {
+            let view = NSHostingView(rootView: CalendarView(state: AppState(phase: .main), store: store, month: month, selected: selected)
+                .frame(width: size.width, height: size.height))
+            view.frame = NSRect(origin: .zero, size: size)
+            let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = view
+            return window
+        }
+        func fresh(_ name: String, _ month: Day? = nil, _ selected: Day? = nil) async throws -> Data {
+            let window = window(month, selected)
+            await spin(0.9)
+            return try pixels(window, .calendar, "clicks-\(name)-fresh")
+        }
+        let open = window()
+        // Clicks only reach a window that is on screen.
+        open.orderFrontRegardless()
+        defer { open.close() }
+        await spin(0.9)
+        func click(_ x: CGFloat, _ y: CGFloat, _ name: String) async throws -> Data {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                open.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: size.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                               windowNumber: open.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+                await spin(0.05)
+            }
+            await spin(0.6)
+            return try pixels(open, .calendar, "clicks-\(name)")
+        }
+        let next = try await fresh("next", january), date = try await fresh("date", january, Day(2027, 1, 27)), now = try await fresh("now")
+        #expect(try difference(next, date) > 60 && difference(next, now) > 60)
+        #expect(try await difference(click(378, 101, "next"), next) < 20)
+        #expect(try await difference(click(164, 454, "date"), date) < 20)
+        #expect(try await difference(click(626, 193, "close"), next) < 20)
+        #expect(try await difference(click(295, 101, "now"), now) < 20)
+    }
+
+    /// The largest difference between two images after shrinking them, because rows can settle a fraction of a pixel apart after an animation.
+    private func difference(_ a: Data, _ b: Data) throws -> Int {
+        let small = try [a, b].map { data in
+            let image = try #require(NSBitmapImageRep(data: data)?.cgImage), width = 83, height = 76
+            var bytes = [UInt8](repeating: 0, count: width * height * 4)
+            let context = try #require(CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            context.flush()
+            return bytes
+        }
+        return zip(small[0], small[1]).map { abs(Int($0) - Int($1)) }.max() ?? 0
     }
 
     /// A form that is still open must not overwrite changes made elsewhere, such as from a notification button.
@@ -91,11 +149,11 @@ struct RefreshTests {
         let open = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         open.isReleasedWhenClosed = false
         open.contentView = host
-        await spin(0.3)
+        await spin(0.9)
         store.markPaid(sub.id, expectedDue: sub.due)
         await spin(0.7)
         let fresh = window(.popover, store, preferences)
-        await spin(0.3)
+        await spin(0.9)
         #expect(try pixels(open, .popover, "form-after") == pixels(fresh, .popover, "form-fresh"))
     }
 }
