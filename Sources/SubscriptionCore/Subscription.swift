@@ -17,15 +17,15 @@ public struct Cycle: Codable, Hashable, Sendable {
 public enum Currency: String, Codable, CaseIterable, Sendable {
     case idr = "IDR", usd = "USD", krw = "KRW", cny = "CNY", jpy = "JPY"
 
-    /// Urutan di daftar pilihan.
+    /// Order in the picker.
     public static let choices: [Currency] = [.usd, .idr, .krw, .cny, .jpy]
 
-    /// Mata uang wilayah Mac, atau dolar bila belum didukung.
+    /// The currency of the Mac's region, or dollars if it is not supported.
     public static func regional(_ code: String? = Locale.current.currency?.identifier) -> Currency {
         code.flatMap(Currency.init) ?? .usd
     }
 
-    /// Yen dan yuan sama-sama "¥", jadi yuan ditulis "CN¥" supaya tidak tertukar.
+    /// Yen and yuan both use "¥", so yuan is written "CN¥" to tell them apart.
     public var symbol: String {
         switch self {
         case .idr: "Rp"
@@ -36,7 +36,7 @@ public enum Currency: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// Yen dan won tidak punya pecahan.
+    /// Yen and won have no decimals.
     public var allowsDecimals: Bool { self != .krw && self != .jpy }
 
     public var example: String {
@@ -60,8 +60,8 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
     public var amount: Decimal
     public var currency: Currency
     public var cycle: Cycle
-    /// Jatuh tempo awal. Periode berikutnya selalu dihitung dari sini,
-    /// sehingga tagihan tanggal 31 kembali ke tanggal 31 setelah melewati Februari.
+    /// The first due date. Later periods are always counted from here,
+    /// so a bill due on the 31st returns to the 31st after February.
     public private(set) var anchor: Day
     public private(set) var paidPeriods: Int
     public var payURL: String?
@@ -82,7 +82,7 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
 
     public var link: URL? { payURL.flatMap(Self.normalizedURL) }
 
-    /// Pagar untuk file dari luar: menolak nilai yang tidak mungkin dibuat lewat aplikasi.
+    /// Guard for files from outside: rejects values that the app itself could never create.
     var isValid: Bool {
         let unitDays = switch cycle.unit { case .day: 1; case .week: 7; case .month: 31; case .year: 366 }
         return !name.isEmpty && amount >= 0 && !amount.isNaN
@@ -93,7 +93,7 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
 
     public mutating func markPaid() { paidPeriods += 1 }
 
-    /// Hanya memulai hitungan baru bila jadwalnya benar-benar berubah.
+    /// Starts a new count only if the schedule really changed.
     public mutating func reschedule(due newDue: Day, cycle newCycle: Cycle) {
         guard newDue != due || newCycle != cycle else { return }
         anchor = newDue
@@ -101,7 +101,7 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
         cycle = newCycle
     }
 
-    /// Hanya http/https; "panel.contoh.com" dianggap https.
+    /// Only http/https; "panel.example.com" is treated as https.
     public static func normalizedURL(_ text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }

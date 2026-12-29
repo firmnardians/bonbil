@@ -13,7 +13,7 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
     private let store: SubscriptionStore
     private let preferences: PreferencesStore
     private var lastPlan: ([Reminder], Set<String>, Language)?
-    /// Nil saat dijalankan di luar bundle .app, karena UNUserNotificationCenter akan crash di sana.
+    /// Nil when running outside an .app bundle, because UNUserNotificationCenter would crash there.
     private let center: UNUserNotificationCenter?
     private var pending: Task<Void, Never>?
 
@@ -31,7 +31,7 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
         opensAtLogin = center != nil && SMAppService.mainApp.status == .enabled
     }
 
-    /// Izin notifikasi baru diminta setelah perkenalan, bukan saat aplikasi pertama dibuka.
+    /// Notification permission is requested after the introduction, not when the app first opens.
     func start() {
         center?.delegate = self
         if preferences.value.onboardingDone && preferences.value.remindersEnabled { requestPermission() }
@@ -47,7 +47,7 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
         }
     }
 
-    /// Izin notifikasi dan "Buka saat login" bisa diubah pengguna di Pengaturan Sistem kapan saja.
+    /// The user can change notification permission and "Open at login" in System Settings at any time.
     func refreshPermission() {
         let login = center != nil && SMAppService.mainApp.status == .enabled
         if login != opensAtLogin { opensAtLogin = login }
@@ -79,11 +79,11 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
                 ],
                 intentIdentifiers: [])
         ])
-        // Berurutan, supaya dua penjadwalan yang berdekatan tidak saling menimpa.
+        // Run in order, so that two scheduling passes close together do not overwrite each other.
         let previous = pending
         pending = Task {
             await previous?.value
-            // Hanya yang usang yang dihapus, supaya pengingat lain tetap ada kalau aplikasi ditutup di tengah proses.
+            // Remove only outdated reminders, so the others survive if the app quits halfway.
             let wanted = Set(plan.map(\.id))
             let obsolete = await center.pendingNotificationRequests().map(\.identifier).filter { !wanted.contains($0) }
             center.removePendingNotificationRequests(withIdentifiers: obsolete)
@@ -100,7 +100,7 @@ final class ReminderCenter: NSObject, ObservableObject, UNUserNotificationCenter
                     identifier: reminder.id, content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }
-            // Bersihkan notifikasi untuk tagihan yang sudah dibayar atau dihapus.
+            // Clear notifications for bills that have been paid or deleted.
             let stale = await center.deliveredNotifications().map(\.request.identifier).filter { id in
                 !currentDues.contains(id.split(separator: "|").prefix(2).joined(separator: "|"))
             }

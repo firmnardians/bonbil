@@ -1,24 +1,24 @@
 import SubscriptionCore
 import SwiftUI
 
-// Gaya visual Bonbil: bulat, lembut, dan mengikuti warna maskot.
+// Bonbil's visual style: round, soft, and tinted with the mascot color.
 
 extension Preferences.MascotColor {
     var accent: Color {
         switch self {
-        case .oranye: Color(red: 0.91, green: 0.33, blue: 0.17)
+        case .orange: Color(red: 0.91, green: 0.33, blue: 0.17)
         case .pink: Color(red: 0.88, green: 0.27, blue: 0.53)
-        case .ungu: Color(red: 0.46, green: 0.33, blue: 0.91)
-        case .biru: Color(red: 0.13, green: 0.47, blue: 0.88)
+        case .purple: Color(red: 0.46, green: 0.33, blue: 0.91)
+        case .blue: Color(red: 0.13, green: 0.47, blue: 0.88)
         }
     }
 
     func name(_ lang: Language) -> String {
         switch self {
-        case .oranye: lang.orange
+        case .orange: lang.orange
         case .pink: lang.pink
-        case .ungu: lang.purple
-        case .biru: lang.blue
+        case .purple: lang.purple
+        case .blue: lang.blue
         }
     }
 }
@@ -29,7 +29,7 @@ extension Font {
     }
 }
 
-/// Latar hangat dengan sedikit warna maskot, terang maupun gelap.
+/// Warm background with a hint of the mascot color, in light and dark mode.
 struct SoftBackground: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.mascotColor) private var color
@@ -65,7 +65,7 @@ extension View {
     }
 }
 
-/// Tombol kapsul. `filled` untuk aksi utama, `soft` untuk aksi lain, `danger` untuk menghapus.
+/// Capsule button: `filled` for the main action, `soft` for other actions, `danger` for deleting.
 struct PillButtonStyle: ButtonStyle {
     enum Kind { case filled, soft, danger }
     var kind = Kind.soft
@@ -100,7 +100,7 @@ extension ButtonStyle where Self == PillButtonStyle {
     }
 }
 
-/// Tombol ikon bulat.
+/// Round icon button.
 struct IconButton: View {
     let icon: String
     let label: String
@@ -121,7 +121,7 @@ struct IconButton: View {
     }
 }
 
-/// Pilihan yang terisi warna saat aktif.
+/// Choice that fills with color when selected.
 struct Chip: View {
     let title: String
     var icon: String?
@@ -146,7 +146,7 @@ struct Chip: View {
     }
 }
 
-/// Susunan yang turun ke baris berikutnya bila tidak muat, supaya aman untuk semua bahasa.
+/// Layout that wraps to the next line when items do not fit, so it works in every language.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 7
 
@@ -174,7 +174,7 @@ struct FlowLayout: Layout {
     }
 }
 
-/// Kotak isian dengan sudut bulat dan bingkai berwarna saat aktif.
+/// Text field with rounded corners and a colored border when focused.
 struct SoftField: View {
     let label: String
     let prompt: String
@@ -198,7 +198,7 @@ struct SoftField: View {
     }
 }
 
-/// Lencana huruf depan; warnanya tetap untuk nama yang sama.
+/// First-letter badge; the same name always gets the same color.
 struct Avatar: View {
     let name: String
     var size: CGFloat = 38

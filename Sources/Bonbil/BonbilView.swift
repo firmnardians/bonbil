@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-/// Maskot Bonbil. Versi `alive` mengambang pelan dan sesekali berkedip.
+/// The Bonbil mascot. With `alive`, it floats slowly and blinks now and then.
 struct BonbilView: View {
     let mood: Mood
     let size: CGFloat
@@ -13,7 +13,7 @@ struct BonbilView: View {
     @ViewState private var floating = false
 
     var body: some View {
-        let image = blinking && mood == .senang ? MascotImage.blink(color) : MascotImage.large(mood, color)
+        let image = blinking && mood == .happy ? MascotImage.blink(color) : MascotImage.large(mood, color)
         Group {
             if let image { Image(nsImage: image).resizable().interpolation(.high) }
         }
@@ -34,7 +34,7 @@ struct BonbilView: View {
     }
 }
 
-/// Bonbil jatuh dari atas, memantul, berkedip, lalu namanya muncul. Klik untuk melewati.
+/// Bonbil drops in from the top, bounces and blinks, then its name appears. Click to skip.
 struct SplashView: View {
     let isFirstRun: Bool
     let done: () -> Void
@@ -53,7 +53,7 @@ struct SplashView: View {
             LinearGradient(colors: [Color(red: 1, green: 0.965, blue: 0.90), Color(red: 1, green: 0.85, blue: 0.73)],
                            startPoint: .top, endPoint: .bottom)
             VStack(spacing: 14) {
-                if let image = blinking ? MascotImage.blink(color) : MascotImage.large(.senang, color) {
+                if let image = blinking ? MascotImage.blink(color) : MascotImage.large(.happy, color) {
                     Image(nsImage: image).resizable().interpolation(.high)
                         .frame(width: 190, height: 190)
                         .scaleEffect(x: squashed ? 1.14 : 1, y: squashed ? 0.82 : 1, anchor: .bottom)

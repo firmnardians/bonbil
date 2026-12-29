@@ -3,17 +3,30 @@ import Foundation
 
 public struct Preferences: Codable, Equatable, Sendable {
     public enum Theme: String, Codable, CaseIterable, Sendable { case system, light, dark }
-    public enum MascotColor: String, Codable, CaseIterable, Sendable { case oranye, pink, ungu, biru }
+    public enum MascotColor: String, Codable, CaseIterable, Sendable {
+        case orange, pink, purple, blue
+
+        /// Version 1.0.0 saved three colors under Indonesian names, so those still have to load.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            let saved = try container.decode(String.self)
+            let name = ["oranye": "orange", "ungu": "purple", "biru": "blue"][saved] ?? saved
+            guard let color = Self(rawValue: name) else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown color: \(saved)")
+            }
+            self = color
+        }
+    }
     public enum MenuBarText: String, Codable, CaseIterable, Sendable { case full, today, none }
 
     public static let offsetChoices = [14, 7, 3, 1, 0]
 
     public var nickname = ""
     public var language = Language.en
-    /// Hanya untuk langganan baru. Tiap langganan menyimpan mata uangnya sendiri.
+    /// Only for new subscriptions. Each subscription stores its own currency.
     public var currency = Currency.regional()
     public var theme = Theme.system
-    public var mascotColor = MascotColor.oranye
+    public var mascotColor = MascotColor.orange
     public var onboardingDone = false
     public var remindersEnabled = true
     public var reminderOffsets = [7, 3, 1, 0]
@@ -23,7 +36,7 @@ public struct Preferences: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// Kunci yang hilang atau tidak dikenal memakai nilai bawaan, supaya versi lama dan baru tetap cocok.
+    /// Missing or unknown keys use their defaults, so older and newer versions stay compatible.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func read<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
@@ -42,7 +55,7 @@ public struct Preferences: Codable, Equatable, Sendable {
         menuBarText = read(.menuBarText, menuBarText)
     }
 
-    /// Bonbil baru muncul di menu bar setelah perkenalan selesai.
+    /// Bonbil appears in the menu bar only after the introduction is finished.
     public var isMenuBarActive: Bool { onboardingDone && showInMenuBar }
 
     public mutating func toggleOffset(_ offset: Int) {

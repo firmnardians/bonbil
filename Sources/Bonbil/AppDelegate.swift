@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let mascot = MascotView()
     private var observers: Set<AnyCancellable> = []
 
-    // MARK: Siklus aplikasi
+    // MARK: App life cycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store = SubscriptionStore(directory: Self.dataDirectory)
@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applyPreferences()
         reminders.start()
 
-        // Pergantian hari, bangun dari sleep, atau ganti zona waktu.
+        // The day changed, the Mac woke from sleep, or the time zone changed.
         let center = NotificationCenter.default
         Publishers.MergeMany(
             center.publisher(for: .NSCalendarDayChanged),
@@ -49,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         .sink { [weak self] _ in self?.refresh() }
         .store(in: &observers)
 
-        // Terbuka otomatis saat login: cukup muncul di menu bar, tanpa jendela dan splash.
+        // Opened automatically at login: only appear in the menu bar, with no window or splash.
         if !(Self.launchedAtLogin && preferences.value.isMenuBarActive) { openWindow(splash: true) }
     }
 
@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
-    /// Tanpa menu bar tidak ada cara lain membuka Bonbil, jadi menutup jendela berarti keluar.
+    /// Without the menu bar item there is no other way to open Bonbil, so closing the window quits the app.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !preferences.value.isMenuBarActive
     }
@@ -78,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
     }
 
-    // MARK: Jendela utama
+    // MARK: Main window
 
     func openWindow(splash: Bool) {
         if window == nil {
@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             applyTheme()
         }
         reminders.refreshPermission()
-        // Muncul di Dock hanya selama jendelanya terbuka.
+        // Show in the Dock only while the window is open.
         NSApp.setActivationPolicy(.regular)
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate()
@@ -133,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if statusItem != nil { showPopover() } else { openWindow(splash: false) }
     }
 
-    // MARK: Preferensi dan menu bar
+    // MARK: Preferences and menu bar
 
     private func applyPreferences() {
         NSApp.mainMenu = makeMenu(preferences.value.language)
@@ -154,7 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         refresh()
     }
 
-    /// Per jendela, bukan NSApp.appearance, supaya teks di menu bar tetap mengikuti menu bar.
+    /// Set per window, not on NSApp.appearance, so the menu bar text keeps following the menu bar.
     private func applyTheme() {
         let appearance: NSAppearance? = switch preferences.value.theme {
         case .system: nil
@@ -193,7 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         popover.contentViewController?.view.window?.makeKey()
     }
 
-    // MARK: Menu
+    // MARK: Menus
 
     private func makeMenu(_ lang: Language) -> NSMenu {
         func menu(_ title: String, _ items: [(String, Selector, String)?]) -> NSMenuItem {
@@ -219,7 +219,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let main = NSMenu()
         main.items = [
             app,
-            // Cmd+C/V di kolom teks bergantung pada menu ini.
+            // Cmd+C/V in text fields depends on this menu.
             menu(lang.edit, [
                 (lang.undo, Selector(("undo:")), "z"), (lang.redo, Selector(("redo:")), "Z"), nil,
                 (lang.cut, #selector(NSText.cut(_:)), "x"),

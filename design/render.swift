@@ -1,4 +1,4 @@
-// swift render.swift <in.html> <out.png> <lebar> <tinggi>
+// swift render.swift <in.html> <out.png> <width> <height>
 import AppKit
 import WebKit
 let a = CommandLine.arguments

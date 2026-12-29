@@ -3,7 +3,7 @@ import Testing
 @testable import Bonbil
 @testable import SubscriptionCore
 
-/// Memutar run loop sambil memberi giliran ke Task di main actor, supaya animasi berbasis Task ikut jalan.
+/// Spins the run loop while giving main-actor Tasks a turn, so that Task-based animations also run.
 @MainActor func spin(_ seconds: Double) async {
     let end = Date().addingTimeInterval(seconds)
     while Date() < end {
@@ -12,8 +12,8 @@ import Testing
     }
 }
 
-/// Dipakai selama panel menu bar terbuka: panel menghentikan run loop, dan tanpa loop bersarang ini
-/// proses tes ikut selesai (aplikasi asli tidak terpengaruh karena memakai NSApp.run).
+/// Used while the menu bar panel is open: the panel stops the run loop, and without this nested loop
+/// the test process would end too (the real app is not affected because it uses NSApp.run).
 @MainActor private func spinBlocking(_ seconds: Double) {
     let end = Date().addingTimeInterval(seconds)
     while Date() < end { runLoopStep() }
@@ -21,9 +21,9 @@ import Testing
 
 @MainActor private func runLoopStep() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
 
-/// Menampilkan item menu bar sungguhan sebentar, jadi hanya jalan bila diminta:
+/// Briefly shows a real menu bar item, so it runs only on request:
 /// SNAPSHOT_DIR=/tmp/x BONBIL_DATA_DIR=/tmp/y swift test --filter AppFlowTests/menuBarPanel
-/// Jalankan satu tes per proses, dengan folder data kosong
+/// Run one test per process, with an empty data folder.
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil
         && ProcessInfo.processInfo.environment["BONBIL_DATA_DIR"] != nil))
 struct AppFlowTests {
@@ -43,7 +43,7 @@ struct AppFlowTests {
 
     @Test func firstRunAndReopen() async throws {
         let delegate = launch()
-        // Pertama dibuka: jendela dan splash, belum ada apa pun di menu bar.
+        // First launch: the window and the splash, nothing in the menu bar yet.
         #expect(delegate.statusItem == nil)
         #expect(delegate.window?.isVisible == true && delegate.state.phase == .splash)
         #expect(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
@@ -52,14 +52,14 @@ struct AppFlowTests {
         #expect(delegate.window?.contentView?.frame.size == RootView.size)
         try capture(try #require(delegate.window?.contentView), "flow-onboarding")
 
-        // Perkenalan selesai: Bonbil muncul di menu bar, dan menutup jendela tidak menutup aplikasi.
+        // Introduction finished: Bonbil appears in the menu bar, and closing the window does not quit the app.
         delegate.preferences.value.nickname = "Budi"
         delegate.finishOnboarding()
         #expect(delegate.statusItem?.isVisible == true)
         delegate.window?.close()
         #expect(delegate.window == nil && !delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
 
-        // Buka lagi dari Finder/Launchpad: splash singkat, lalu langsung ke aplikasi utama.
+        // Opened again from Finder or Launchpad: a short splash, then straight to the main app.
         _ = delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false)
         #expect(delegate.state.phase == .splash)
         await spin(2.4)
@@ -67,7 +67,7 @@ struct AppFlowTests {
         #expect(delegate.window?.contentView?.frame.size == RootView.size)
         try capture(try #require(delegate.window?.contentView), "flow-main")
 
-        // Pengaturan menu bar dan tema langsung berlaku.
+        // Menu bar and theme settings apply immediately.
         delegate.preferences.value.theme = .dark
         #expect(delegate.window?.appearance?.name == .darkAqua)
         delegate.preferences.value.showInMenuBar = false
@@ -78,9 +78,10 @@ struct AppFlowTests {
         delegate.window?.close()
     }
 
-    /// Sengaja tidak async, lihat spinBlocking.
+    /// Not async on purpose, see spinBlocking.
     @Test func menuBarPanel() throws {
         let delegate = launch()
+        delegate.store.save(.init(name: "Music", amount: 5, currency: .usd, cycle: Cycle(1, .month), due: Day.today))
         delegate.finishOnboarding()
         delegate.window?.close()
         spinBlocking(0.6)
@@ -88,7 +89,7 @@ struct AppFlowTests {
         let button = try #require(item.button)
         #expect(item.isVisible && button.frame.width > 30)
         #expect(delegate.mascot.image != nil && button.bounds.contains(delegate.mascot.frame))
-        // Klik di atas maskot harus tetap sampai ke tombol.
+        // A click on the mascot must still reach the button.
         #expect(delegate.mascot.hitTest(NSPoint(x: delegate.mascot.frame.midX, y: delegate.mascot.frame.midY)) == nil)
         try capture(button, "menubar")
 
@@ -96,10 +97,10 @@ struct AppFlowTests {
         #expect(delegate.popover.isShown)
         let first = try #require(delegate.store.sorted.first)
         delegate.preferences.value.language = .en
-        delegate.store.save(.init(name: "Tes", amount: 1, currency: .usd, cycle: Cycle(1, .month), due: Day.today.adding(-1, .day)))
+        delegate.store.save(.init(name: "Test", amount: 1, currency: .usd, cycle: Cycle(1, .month), due: Day.today.adding(-1, .day)))
         #expect(button.accessibilityLabel()?.contains("Late: 1") == true)
         spinBlocking(0.3)
-        try capture(button, "menubar-telat")
+        try capture(button, "menubar-late")
         delegate.store.markPaid(first.id, expectedDue: first.due)
         #expect(delegate.store.lastPaid == first)
         button.performClick(nil); spinBlocking(0.6)

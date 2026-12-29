@@ -1,13 +1,12 @@
-# Hasil build
+# Build output
 .build/
 build/
 DerivedData/
 
-# Berkas pribadi Xcode dan macOS
+# Personal Xcode and macOS files
 .swiftpm/
 xcuserdata/
 .DS_Store
 
-# Draf desain lama
-design/opsi-maskot.png
-design/rancangan-menu.png
+# Old design drafts
+design/drafts/

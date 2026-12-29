@@ -4,7 +4,7 @@ import Testing
 @testable import Bonbil
 @testable import SubscriptionCore
 
-/// Setelah langganan diubah, layar yang sedang terbuka harus sama persis dengan layar yang baru dibuka.
+/// After a subscription changes, a screen that is already open must look exactly like a newly opened one.
 /// SNAPSHOT_DIR=/tmp/x swift test --filter RefreshTests
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil), .serialized)
 struct RefreshTests {
@@ -32,7 +32,7 @@ struct RefreshTests {
         return window
     }
 
-    /// Bagian daftar saja; maskot di atas beranimasi sehingga tidak bisa dibandingkan.
+    /// Only the list; the mascot above it is animated and cannot be compared.
     private func pixels(_ window: NSWindow, _ screen: Screen, _ name: String) throws -> Data {
         let view = try #require(window.contentView)
         let rep = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
@@ -46,7 +46,7 @@ struct RefreshTests {
         return try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
     }
 
-    // Satu tes per layar supaya bisa dijalankan bersamaan di proses terpisah.
+    // One test per screen, so they can run at the same time in separate processes.
     @Test(arguments: Change.allCases) func subscriptionsPage(change: Change) async throws { try await updatesInPlace(.subscriptions, change) }
     @Test(arguments: Change.allCases) func homePage(change: Change) async throws { try await updatesInPlace(.home, change) }
     @Test(arguments: Change.allCases) func menuBarList(change: Change) async throws { try await updatesInPlace(.popover, change) }
@@ -57,7 +57,7 @@ struct RefreshTests {
         let store = SubscriptionStore(directory: dir, today: today), preferences = PreferencesStore(directory: dir)
         preferences.value.onboardingDone = true
         store.save(.init(name: "Domain", amount: 500, currency: .usd, cycle: Cycle(1, .month), due: today))
-        store.save(.init(name: "Musik", amount: 55000, currency: .idr, cycle: Cycle(1, .month), due: today.adding(3, .day)))
+        store.save(.init(name: "Music", amount: 55000, currency: .idr, cycle: Cycle(1, .month), due: today.adding(3, .day)))
         let open = window(screen, store, preferences)
         await spin(0.3)
         let before = try pixels(open, screen, "\(screen)-\(change)-before")
@@ -75,10 +75,10 @@ struct RefreshTests {
         await spin(0.3)
         let expected = try pixels(fresh, screen, "\(screen)-\(change)-fresh")
         #expect(after != before)
-        #expect(after == expected, "\(screen) masih menampilkan data lama setelah \(change)")
+        #expect(after == expected, "\(screen) still shows old data after \(change)")
     }
 
-    /// Formulir yang masih terbuka tidak boleh menimpa perubahan dari tempat lain (misalnya tombol di notifikasi).
+    /// A form that is still open must not overwrite changes made elsewhere, such as from a notification button.
     @Test func openFormClosesWhenItsSubscriptionChanges() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-refresh-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }

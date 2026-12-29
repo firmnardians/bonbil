@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Mascot/mascot-senang-oranye.png" alt="Bonbil" width="150">
+  <img src="Resources/Mascot/mascot-happy-orange.png" alt="Bonbil" width="150">
 </p>
 
 <h1 align="center">Bonbil</h1>
@@ -49,7 +49,7 @@
 
 Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung tahu keadaan tagihanmu.
 
-| <img src="Resources/Mascot/mascot-senang-oranye.png" width="110" alt="Senang"> | <img src="Resources/Mascot/mascot-tidur.png" width="110" alt="Tidur"> | <img src="Resources/Mascot/mascot-kaget.png" width="110" alt="Kaget"> | <img src="Resources/Mascot/mascot-kesal.png" width="110" alt="Kesal"> |
+| <img src="Resources/Mascot/mascot-happy-orange.png" width="110" alt="Senang"> | <img src="Resources/Mascot/mascot-asleep.png" width="110" alt="Tidur"> | <img src="Resources/Mascot/mascot-surprised.png" width="110" alt="Kaget"> | <img src="Resources/Mascot/mascot-grumpy.png" width="110" alt="Kesal"> |
 | :---: | :---: | :---: | :---: |
 | **Senang** | **Tidur** | **Kaget** | **Kesal** |
 | Siap mencatat langganan pertamamu | Tidak ada tagihan hari ini | Ada yang harus dibayar hari ini | Ada yang telat |

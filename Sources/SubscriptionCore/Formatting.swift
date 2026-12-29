@@ -14,10 +14,10 @@ public enum Money {
         return currency.symbol + (currency == .idr ? " " : "") + number
     }
 
-    /// Menerima "350000", "350.000", "Rp 350.000", "12.50", "12,50", "1,200.50".
-    /// Pemisah terakhir yang diikuti 1–2 angka dibaca sebagai desimal, sisanya pemisah ribuan.
+    /// Accepts "350000", "350.000", "Rp 350.000", "12.50", "12,50", "1,200.50".
+    /// A last separator followed by 1–2 digits is the decimal point; the others separate thousands.
     public static func parse(_ text: String, _ currency: Currency = .usd) -> Decimal? {
-        // Keyboard Jepang, China, dan Korea bisa menghasilkan angka lebar penuh: １，４８０.
+        // Japanese, Chinese and Korean keyboards can produce full-width digits: １，４８０.
         var s = (text.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? text).lowercased()
         for token in ["rp", "us$", "$", "₩", "원", "cn¥", "¥", "￥", "円", "元", " ", "\u{00a0}"] { s = s.replacingOccurrences(of: token, with: "") }
         guard !s.isEmpty, s.allSatisfy({ ("0"..."9").contains($0) || $0 == "." || $0 == "," }),
@@ -37,7 +37,7 @@ public enum Money {
         return value
     }
 
-    /// Mata uang tidak dicampur: "Rp 350.000 + $12".
+    /// Currencies are never mixed: "Rp 350.000 + $12".
     public static func total(_ subs: [Subscription]) -> String {
         Currency.allCases.compactMap { currency in
             let items = subs.filter { $0.currency == currency }
@@ -56,7 +56,7 @@ public enum Wording {
         }
     }
 
-    /// Urutan tanggal mengikuti bahasa: 30 Dec 2026, 2026年12月30日.
+    /// The date order follows the language: 30 Dec 2026, 2026年12月30日.
     private static func format(_ day: Day, _ template: String, _ lang: Language) -> String {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -69,7 +69,7 @@ public enum Wording {
     public static func longDate(_ day: Day, _ lang: Language) -> String { format(day, "EEEEdMMMMyyyy", lang) }
     public static func month(_ day: Day, _ lang: Language) -> String { format(day, "MMMMyyyy", lang) }
 
-    /// "$24 / month", "Rp 540.000 / 3 tahun".
+    /// "$24 / month", "Rp 540.000 / 3 tahun" (in Indonesian).
     public static func price(_ sub: Subscription, _ lang: Language) -> String {
         let cycle = sub.cycle.count == 1 ? lang.unitName(sub.cycle.unit) : lang.duration(sub.cycle.count, sub.cycle.unit)
         return "\(Money.format(sub.amount, sub.currency)) / \(cycle)"
@@ -90,18 +90,18 @@ public enum Wording {
         return n > 0 ? lang.billsToPay(n) : lang.nothingDueToday
     }
 
-    /// Kalimat Bonbil di Beranda.
+    /// What Bonbil says on the Home page.
     public static func remark(_ subs: [Subscription], today: Day, _ lang: Language) -> String {
         switch Mood(subscriptions: subs, today: today) {
-        case .senang: lang.remarkEmpty
-        case .kesal: lang.remarkLate(subs.filter { $0.due < today }.count)
-        case .kaget: lang.remarkToday(subs.filter { $0.due == today }.count)
-        case .tidur: lang.remarkCalm
+        case .happy: lang.remarkEmpty
+        case .grumpy: lang.remarkLate(subs.filter { $0.due < today }.count)
+        case .surprised: lang.remarkToday(subs.filter { $0.due == today }.count)
+        case .asleep: lang.remarkCalm
         }
     }
 }
 
-/// Isi kalender satu bulan: kotak kosong di awal, lalu semua tanggalnya.
+/// One month of the calendar: leading empty cells, then all its dates.
 public struct MonthGrid: Equatable, Sendable {
     public let first: Day
     public let cells: [Day?]
@@ -129,7 +129,7 @@ public struct StatusColumn: Equatable, Sendable {
         self.label = label
     }
 
-    /// Isi teks dua baris di menu bar. Kosong berarti tampilkan maskot saja.
+    /// The two-line text in the menu bar. Empty means show only the mascot.
     public static func columns(for subs: [Subscription], today: Day, text: Preferences.MenuBarText = .full,
                                _ lang: Language) -> [StatusColumn] {
         guard !subs.isEmpty, text != .none else { return [] }

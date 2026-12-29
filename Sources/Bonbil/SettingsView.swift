@@ -59,7 +59,7 @@ struct SettingsView: View {
                     ForEach(Preferences.MascotColor.allCases, id: \.self) { color in
                         let selected = preferences.value.mascotColor == color
                         Button { preferences.value.mascotColor = color } label: {
-                            BonbilView(mood: .senang, size: 40).environment(\.mascotColor, color)
+                            BonbilView(mood: .happy, size: 40).environment(\.mascotColor, color)
                                 .padding(4)
                                 .background(RoundedRectangle(cornerRadius: 13, style: .continuous)
                                     .fill(color.accent.opacity(selected ? 0.18 : 0)))

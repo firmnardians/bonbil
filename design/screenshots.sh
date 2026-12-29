@@ -1,5 +1,5 @@
 #!/bin/bash
-# Membuat ulang gambar README di docs/images dari tampilan aplikasi yang sebenarnya.
+# Rebuilds the README images in docs/images from the real app interface.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

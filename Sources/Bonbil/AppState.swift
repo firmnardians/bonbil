@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-// Nama-nama ini juga dipakai Combine dan SwiftUI.
+// Combine and SwiftUI use these names too.
 typealias Subscription = SubscriptionCore.Subscription
 typealias DueSection = SubscriptionCore.Section
 
@@ -10,7 +10,7 @@ final class AppState: ObservableObject {
     enum Phase { case splash, onboarding, main }
     enum Page: CaseIterable { case home, subscriptions, settings, support }
 
-    /// Lembar tambah/ubah langganan di jendela utama.
+    /// The sheet for adding or editing a subscription in the main window.
     struct Editing: Identifiable {
         let id = UUID()
         let subscription: Subscription?
@@ -24,7 +24,7 @@ final class AppState: ObservableObject {
 }
 
 private struct LanguageKey: EnvironmentKey { static let defaultValue = Language.en }
-private struct MascotColorKey: EnvironmentKey { static let defaultValue = Preferences.MascotColor.oranye }
+private struct MascotColorKey: EnvironmentKey { static let defaultValue = Preferences.MascotColor.orange }
 
 extension EnvironmentValues {
     var lang: Language {

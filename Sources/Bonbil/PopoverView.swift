@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-/// Panel ringkas yang muncul dari menu bar.
+/// Compact panel that opens from the menu bar.
 struct PopoverView: View {
     static let size = NSSize(width: 380, height: 560)
 
@@ -39,11 +39,11 @@ struct PopoverView: View {
             }
         }
         .frame(width: Self.size.width, height: Self.size.height)
-        // Langganannya berubah di tempat lain (misalnya lewat notifikasi): tutup formulir agar tidak menimpanya.
+        // The subscription changed elsewhere, such as from a notification: close the form so it cannot overwrite the change.
         .onChange(of: store.subscriptions) {
             if case .form(let sub?) = page, !store.subscriptions.contains(sub) { page = .list }
         }
-        // Latar sendiri yang diperluas ke panah panel, supaya teks tetap terbaca di atas wallpaper apa pun.
+        // A custom background that extends into the panel's arrow, so text stays readable over any wallpaper.
         .background(SoftBackground().padding(-20))
         .bonbilStyle(preferences.value)
     }
@@ -85,7 +85,7 @@ struct PopoverView: View {
 
     private var empty: some View {
         VStack(spacing: 14) {
-            BonbilView(mood: .senang, size: 150, alive: true)
+            BonbilView(mood: .happy, size: 150, alive: true)
             Text(lang.trackHere).font(.bonbil(14)).multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button { page = .form(nil) } label: { Label(lang.addFirst, systemImage: "plus") }
                 .buttonStyle(.pill(.filled, .large))

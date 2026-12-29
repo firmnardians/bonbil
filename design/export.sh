@@ -1,5 +1,5 @@
 #!/bin/bash
-# Membuat ulang semua gambar Bonbil: Resources/AppIcon.icns dan Resources/Mascot/*.png
+# Redraws all Bonbil images: Resources/AppIcon.icns and Resources/Mascot/*.png
 set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); res=../Resources; mkdir -p "$res/Mascot" "$tmp/AppIcon.iconset"

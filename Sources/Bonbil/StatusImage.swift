@@ -1,12 +1,12 @@
 import AppKit
 import SubscriptionCore
 
-/// Teks dua baris untuk menu bar. Berupa template image agar warnanya mengikuti menu bar terang/gelap.
+/// Two-line text for the menu bar. It is a template image, so its color follows a light or dark menu bar.
 enum StatusImage {
     static let mascotSize: CGFloat = 22
     private static let mascotGap: CGFloat = 6
 
-    /// Bagian kiri sengaja dikosongkan untuk maskot berwarna, yang tampil lewat MascotView.
+    /// The left side is left empty for the color mascot, which MascotView draws.
     static func make(_ columns: [StatusColumn]) -> NSImage {
         let value: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold), .foregroundColor: NSColor.black]
@@ -41,7 +41,7 @@ enum StatusImage {
     }
 }
 
-/// Maskot di atas tombol menu bar. Dipisah dari teks karena teksnya harus template satu warna.
+/// The mascot on top of the menu bar button. Separate from the text, which must be a single-color template.
 final class MascotView: NSImageView {
     private var leading: NSLayoutConstraint?
 
@@ -61,7 +61,7 @@ final class MascotView: NSImageView {
         ])
     }
 
-    /// Gambar tombol selalu di tengah, jadi maskot digeser ke tepi kirinya.
+    /// The button always centers its image, so the mascot is moved to the image's left edge.
     func update(_ mood: Mood, _ color: Preferences.MascotColor, titleWidth: CGFloat) {
         image = MascotImage.menuBar(mood, color)
         leading?.constant = (StatusImage.mascotSize - titleWidth) / 2

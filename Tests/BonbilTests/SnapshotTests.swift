@@ -4,7 +4,7 @@ import Testing
 @testable import Bonbil
 @testable import SubscriptionCore
 
-/// Menyimpan gambar tampilan: SNAPSHOT_DIR=/tmp/x swift test --filter SnapshotTests
+/// Saves images of the interface: SNAPSHOT_DIR=/tmp/x swift test --filter SnapshotTests
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil))
 struct SnapshotTests {
     private let out = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] ?? "/tmp")
@@ -28,7 +28,7 @@ struct SnapshotTests {
         return store
     }
 
-    /// Tampil seperti jendela yang sedang dipakai, supaya sakelar yang menyala tetap berwarna.
+    /// Renders as an active window, so switches that are on keep their color.
     private final class ActiveWindow: NSWindow {
         override var isKeyWindow: Bool { true }
         override var isMainWindow: Bool { true }
@@ -94,19 +94,19 @@ struct SnapshotTests {
         try await write(form(store.subscriptions[2], prefs { $0.mascotColor = .pink }, calendar: true), "form-calendar", dark: true, wait: 0.9)
         let small = PopoverView(store: store, preferences: prefs { $0.language = .en }, reminders: ReminderCenter(store: store, preferences: prefs { _ in }), page: .form(nil))
         try await write(host(small, PopoverView.size), "form-popover")
-        try await write(form(store.subscriptions[4], prefs { $0.language = .ja; $0.mascotColor = .biru }), "form-custom-ja")
+        try await write(form(store.subscriptions[4], prefs { $0.language = .ja; $0.mascotColor = .blue }), "form-custom-ja")
     }
 
     @Test func mainWindow() async throws {
         let store = makeStore(filled: true)
         try await write(root(store, prefs { $0.language = .en }, .main), "home-en")
-        try await write(root(store, prefs { $0.language = .zhHans; $0.mascotColor = .ungu }, .main, .subscriptions), "subscriptions-zh", dark: true)
+        try await write(root(store, prefs { $0.language = .zhHans; $0.mascotColor = .purple }, .main, .subscriptions), "subscriptions-zh", dark: true)
         try await write(root(store, prefs { $0.mascotColor = .pink }, .main, .support), "support")
         try await write(root(makeStore(filled: false), prefs { _ in }, .main), "home-empty")
         for language in Language.allCases {
             try await write(root(store, prefs { $0.language = language; $0.mascotColor = .pink }, .main, .settings),
                             "settings-\(language.rawValue)", dark: language == .ko)
-            // Jendela tinggi supaya bagian Data di bawah ikut terlihat.
+            // A tall window, so the Data section at the bottom is visible too.
             try await write(root(store, prefs { $0.language = language; $0.mascotColor = .pink }, .main, .settings, size: NSSize(width: 860, height: 1240)),
                             "settings-full-\(language.rawValue)", dark: language == .en)
         }
@@ -129,7 +129,7 @@ struct SnapshotTests {
         try await write(root(store, prefs { $0.onboardingDone = false; $0.language = .en }, .splash), "splash", wait: 1.2)
     }
 
-    /// Bahan gambar README, dirangkai oleh design/screenshots.sh.
+    /// Source images for the README, assembled by design/screenshots.sh.
     @Test func readme() async throws {
         let store = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"), today: today)
         for (name, amount, cycle, due) in [
@@ -140,7 +140,7 @@ struct SnapshotTests {
             store.save(.init(name: name, amount: Decimal(string: amount)!, currency: .usd, cycle: cycle, due: due, payURL: "example.com"))
         }
         let light = prefs { $0.language = .en; $0.currency = .usd; $0.nickname = "Sam" }
-        let dark = prefs { $0.language = .en; $0.currency = .usd; $0.nickname = "Sam"; $0.mascotColor = .ungu }
+        let dark = prefs { $0.language = .en; $0.currency = .usd; $0.nickname = "Sam"; $0.mascotColor = .purple }
         let reminders = ReminderCenter(store: store, preferences: light)
         try await write(root(store, light, .main), "readme-home", active: true)
         try await write(root(store, light, .main, .subscriptions), "readme-subscriptions", active: true)
@@ -148,9 +148,9 @@ struct SnapshotTests {
         try await write(form(store.subscriptions[1], light, calendar: true), "readme-form", wait: 0.9, active: true)
         try await write(host(PopoverView(store: store, preferences: light, reminders: reminders), PopoverView.size), "readme-panel", active: true)
 
-        // Teks menu bar aslinya, dengan maskot di tempat yang sama seperti MascotView.
+        // The real menu bar text, with the mascot in the same place as in MascotView.
         let title = StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, .en))
-        let mascot = try #require(MascotImage.menuBar(Mood(subscriptions: store.subscriptions, today: today), .oranye))
+        let mascot = try #require(MascotImage.menuBar(Mood(subscriptions: store.subscriptions, today: today), .orange))
         let bar = NSImageView(image: NSImage(size: title.size, flipped: false) { rect in
             title.draw(in: rect)
             mascot.draw(in: NSRect(x: 0, y: 0, width: StatusImage.mascotSize, height: StatusImage.mascotSize))

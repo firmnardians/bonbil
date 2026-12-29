@@ -1,4 +1,4 @@
-"""Merangkai gambar README dari hasil SnapshotTests/readme. Pakai lewat screenshots.sh."""
+"""Assembles the README images from the output of SnapshotTests/readme. Run through screenshots.sh."""
 import base64, sys
 src, out = sys.argv[1:3]
 FONT = "font-family:-apple-system,'SF Pro Rounded',sans-serif"

@@ -9,7 +9,7 @@ struct FormView: View {
     let cancel: () -> Void
     private let calendarOpen: Bool
 
-    /// Siklus yang paling umum, supaya kebanyakan orang cukup satu klik.
+    /// The most common cycles, so most people need only one click.
     private static let presets = [Cycle(1, .month), Cycle(3, .month), Cycle(1, .year)]
 
     @Environment(\.lang) private var lang
@@ -117,7 +117,7 @@ struct FormView: View {
         }
     }
 
-    /// Gulir setelah kalender selesai disusun, supaya semua tanggalnya terlihat.
+    /// Scroll after the calendar has been laid out, so that all its dates are visible.
     private func showCalendar(_ scroll: ScrollViewProxy) {
         DispatchQueue.main.async { withAnimation(.spring(duration: 0.35)) { scroll.scrollTo("due", anchor: .top) } }
     }
@@ -166,8 +166,8 @@ struct FormView: View {
     }
 }
 
-/// Mata uang mengikuti Pengaturan; bisa diganti di sini hanya untuk satu langganan,
-/// misalnya layanan luar negeri yang menagih dalam dolar.
+/// The currency follows Settings. It can be changed here for a single subscription,
+/// such as a foreign service that bills in dollars.
 private struct CurrencyMenu: View {
     @Binding var currency: SubscriptionCore.Currency
     @Environment(\.lang) private var lang

@@ -20,7 +20,7 @@ public final class SubscriptionStore: ObservableObject {
     @Published public private(set) var subscriptions: [Subscription] = []
     @Published public var today: Day
     @Published public private(set) var problem: StoreProblem?
-    /// Keadaan sebelum pembayaran terakhir ditandai, untuk "Urungkan".
+    /// The state before the last payment was marked, for "Undo".
     @Published public private(set) var lastPaid: Subscription?
 
     public let fileURL: URL
@@ -56,7 +56,7 @@ public final class SubscriptionStore: ObservableObject {
         persist()
     }
 
-    /// `expectedDue` mencegah notifikasi lama menandai periode berikutnya sebagai lunas.
+    /// `expectedDue` stops an old notification from marking the next period as paid.
     public func markPaid(_ id: UUID, expectedDue: Day) {
         guard let i = subscriptions.firstIndex(where: { $0.id == id }), subscriptions[i].due == expectedDue else { return }
         lastPaid = subscriptions[i]
@@ -84,12 +84,12 @@ public final class SubscriptionStore: ObservableObject {
         return items
     }
 
-    /// Mengganti semua data dengan isi cadangan. Data sebelumnya disimpan dulu di folder yang sama.
+    /// Replaces all data with a backup. The previous data is first saved in the same folder.
     public func restore(from data: Data) throws {
         let items = try Self.decode(data)
         if !subscriptions.isEmpty {
             let previous = fileURL.deletingLastPathComponent()
-                .appendingPathComponent("subscriptions-sebelum-impor-\(Int(Date().timeIntervalSince1970)).json")
+                .appendingPathComponent("subscriptions-before-import-\(Int(Date().timeIntervalSince1970)).json")
             do { try exportData().write(to: previous, options: .atomic) }
             catch { throw StoreProblem.saveFailed(error.localizedDescription) }
         }
@@ -103,9 +103,9 @@ public final class SubscriptionStore: ObservableObject {
         do {
             subscriptions = try Self.decode(Data(contentsOf: fileURL))
         } catch {
-            // Simpan salinan file yang tidak terbaca agar tidak tertimpa data kosong.
+            // Keep a copy of the unreadable file so that empty data does not overwrite it.
             let backup = fileURL.deletingLastPathComponent()
-                .appendingPathComponent("subscriptions-rusak-\(Int(Date().timeIntervalSince1970)).json")
+                .appendingPathComponent("subscriptions-damaged-\(Int(Date().timeIntervalSince1970)).json")
             try? FileManager.default.copyItem(at: fileURL, to: backup)
             problem = .unreadable(backup: backup.lastPathComponent)
         }

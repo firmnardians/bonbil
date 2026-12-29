@@ -1,10 +1,10 @@
 import Foundation
 
-// Semua teks aplikasi. Urutan: Inggris, Indonesia, Korea, Tionghoa (Sederhana), Jepang.
+// All app text. Order: English, Indonesian, Korean, Chinese (Simplified), Japanese.
 
 private func s(_ n: Int) -> String { n == 1 ? "" : "s" }
 
-// MARK: Umum
+// MARK: General
 public extension Language {
     var add: String { self("Add", "Tambah", "추가", "添加", "追加") }
     var addFirst: String { self("Add your first subscription", "Tambah langganan pertama", "첫 구독 추가하기", "添加第一个订阅", "最初のサブスクを追加") }
@@ -33,7 +33,7 @@ public extension Language {
     var turnOn: String { self("Turn on", "Nyalakan", "켜기", "去开启", "オンにする") }
 }
 
-// MARK: Waktu dan tagihan
+// MARK: Time and bills
 public extension Language {
     var today: String { self("Today", "Hari ini", "오늘", "今天", "今日") }
     var tomorrow: String { self("Tomorrow", "Besok", "내일", "明天", "明日") }
@@ -102,7 +102,7 @@ public extension Language {
     func remindInDays(_ name: String, _ n: Int) -> String { self("\(name) is due in \(n) days", "\(name) jatuh tempo \(n) hari lagi", "\(name) 결제일까지 \(n)일 남았어요", "\(name) 将在 \(n) 天后到期", "\(name)の支払いまであと\(n)日") }
 }
 
-// MARK: Formulir
+// MARK: Form
 public extension Language {
     var addSubscription: String { self("New subscription", "Langganan baru", "새 구독", "新订阅", "新しいサブスク") }
     var editSubscription: String { self("Edit subscription", "Ubah langganan", "구독 수정", "编辑订阅", "サブスクを編集") }
@@ -129,7 +129,7 @@ public extension Language {
     var linkError: String { self("Enter a web address, for example https://www.example.com", "Link harus alamat web, misalnya https://www.example.com", "웹 주소를 입력하세요. 예: https://www.example.com", "请输入网址，例如 https://www.example.com", "Webアドレスを入力してください。例：https://www.example.com") }
 }
 
-// MARK: Perkenalan
+// MARK: Introduction
 public extension Language {
     var tagline: String { self("Your subscription buddy", "Teman pengingat langgananmu", "구독을 챙겨 주는 친구", "你的订阅小伙伴", "サブスクを見守る相棒") }
     var helloTitle: String { self("Hi, I'm Bonbil!", "Halo, saya Bonbil!", "안녕하세요, Bonbil이에요!", "你好，我是 Bonbil！", "こんにちは、Bonbilです！") }
@@ -164,7 +164,7 @@ public extension Language {
     var letsGo: String { self("Let's go", "Mulai", "시작하기", "开始吧", "はじめる") }
 }
 
-// MARK: Pengaturan dan dukungan
+// MARK: Settings and support
 public extension Language {
     var appearance: String { self("Appearance", "Tampilan", "화면", "外观", "外観") }
     var language: String { self("Language", "Bahasa", "언어", "语言", "言語") }
@@ -242,7 +242,7 @@ public extension Language {
     var feedback: String { self("Report a bug or suggest a feature", "Laporkan bug atau usul fitur", "버그 신고 또는 기능 제안", "报告问题或提出建议", "不具合の報告・機能の提案") }
     var shareText: String { self("I'm using Bonbil, a cute subscription reminder for the Mac menu bar.", "Aku pakai Bonbil, pengingat langganan yang lucu di menu bar Mac.", "Mac 메뉴 막대에서 구독을 챙겨 주는 귀여운 앱 Bonbil을 쓰고 있어요.", "我在用 Bonbil，一个住在 Mac 菜单栏里的可爱订阅提醒。", "Macのメニューバーに住むかわいいサブスク通知アプリ、Bonbilを使っています。") }
 
-    // Menu aplikasi
+    // App menus
     var about: String { self("About Bonbil", "Tentang Bonbil", "Bonbil에 관하여", "关于 Bonbil", "Bonbilについて") }
     var hide: String { self("Hide Bonbil", "Sembunyikan Bonbil", "Bonbil 가리기", "隐藏 Bonbil", "Bonbilを隠す") }
     var quit: String { self("Quit Bonbil", "Tutup Bonbil", "Bonbil 종료", "退出 Bonbil", "Bonbilを終了") }

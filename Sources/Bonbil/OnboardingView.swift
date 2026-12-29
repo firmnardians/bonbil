@@ -12,7 +12,7 @@ struct OnboardingView: View {
     @Environment(\.lang) private var lang
     @ViewState private var step: Step
     @ViewState private var template: SubscriptionTemplate?
-    /// Hanya yang ditambah di sini, supaya "sudah saya catat" tidak muncul saat perkenalan diputar ulang.
+    /// Counts only what is added here, so the "noted" message does not appear when the introduction is replayed.
     @ViewState private var added = false
     @ViewState private var showInMenuBar: Bool
     @ViewState private var remind: Bool
@@ -65,7 +65,7 @@ struct OnboardingView: View {
 
     private var hello: some View {
         VStack(spacing: 15) {
-            BonbilView(mood: .senang, size: 180, alive: true)
+            BonbilView(mood: .happy, size: 180, alive: true)
             title(lang.helloTitle)
             detail(lang.helloBody)
             SoftField(label: lang.nickname, prompt: lang.nickname, text: $preferences.value.nickname, large: true, centered: true)
@@ -80,9 +80,9 @@ struct OnboardingView: View {
             title(lang.moodsTitle(name))
             detail(lang.moodsBody)
             HStack(spacing: 14) {
-                face(.tidur, lang.asleep, lang.allGood)
-                face(.kaget, lang.surprised, lang.dueToday)
-                face(.kesal, lang.grumpy, lang.somethingLate)
+                face(.asleep, lang.asleep, lang.allGood)
+                face(.surprised, lang.surprised, lang.dueToday)
+                face(.grumpy, lang.grumpy, lang.somethingLate)
             }
             primary(lang.gotIt, next)
         }
@@ -90,7 +90,7 @@ struct OnboardingView: View {
 
     private var first: some View {
         VStack(spacing: 16) {
-            BonbilView(mood: added ? .senang : .kaget, size: 130, alive: true)
+            BonbilView(mood: added ? .happy : .surprised, size: 130, alive: true)
             title(added ? lang.addedTitle : lang.firstTitle)
             detail(added ? lang.addedBody(store.subscriptions.count) : lang.firstBody)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
@@ -119,7 +119,7 @@ struct OnboardingView: View {
 
     private var menuBar: some View {
         VStack(spacing: 16) {
-            BonbilView(mood: .senang, size: 140, alive: true)
+            BonbilView(mood: .happy, size: 140, alive: true)
             title(lang.menuBarTitle)
             detail(lang.menuBarBody)
             VStack(spacing: 12) {
@@ -205,7 +205,7 @@ struct SubscriptionTemplate: Identifiable {
     var cycle = Cycle(1, .month)
 
     static func all(_ lang: Language) -> [SubscriptionTemplate] {
-        // Kategori umum, bukan nama merek, supaya tidak terkesan mempromosikan produk tertentu.
+        // General categories instead of brand names, so that Bonbil does not seem to promote any product.
         [(lang.music, "music.note", Color.green), (lang.moviesAndTV, "popcorn.fill", .red),
          (lang.internet, "wifi", .orange), (lang.aiSubscription, "sparkles", .purple),
          (lang.onlineCourse, "graduationcap.fill", .blue)]

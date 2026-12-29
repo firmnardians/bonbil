@@ -1,5 +1,5 @@
 #!/bin/bash
-# Membuat "build/Bonbil.dmg" untuk dibagikan, beserta checksum-nya.
+# Builds "build/Bonbil.dmg" for sharing, together with its checksum.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 UNIVERSAL=1 ./scripts/build-app.sh

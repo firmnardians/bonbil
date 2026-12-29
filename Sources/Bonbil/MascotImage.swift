@@ -11,12 +11,12 @@ enum MascotImage {
     }
 
     static func blink(_ color: Preferences.MascotColor) -> NSImage? {
-        load("mascot-kedip-\(color.rawValue)", points: 128)
+        load("mascot-blink-\(color.rawValue)", points: 128)
     }
 
-    /// Hanya wajah senang yang mengikuti warna pilihan; tiga lainnya menandai keadaan tagihan.
+    /// Only the happy face follows the chosen color; the other three show the state of the bills.
     private static func file(_ mood: Mood, _ color: Preferences.MascotColor) -> String {
-        mood == .senang ? "senang-\(color.rawValue)" : mood.rawValue
+        mood == .happy ? "happy-\(color.rawValue)" : mood.rawValue
     }
 
     @MainActor private static var cache: [String: NSImage] = [:]
@@ -39,7 +39,7 @@ enum MascotImage {
     private static func url(_ name: String) -> URL? {
         if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Mascot") { return url }
         #if DEBUG
-        // Saat tes tidak ada bundle .app, jadi ambil dari folder proyek.
+        // Tests have no .app bundle, so load from the project folder.
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("../../Resources/Mascot/\(name).png").standardizedFileURL
         return FileManager.default.fileExists(atPath: url.path) ? url : nil

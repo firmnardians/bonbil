@@ -1,11 +1,11 @@
-/// Ekspresi maskot; nama kasusnya sama dengan nama file gambar di Resources/Mascot.
+/// The mascot's expressions; case names match the image file names in Resources/Mascot.
 public enum Mood: String, CaseIterable, Sendable {
-    case senang, tidur, kaget, kesal
+    case happy, asleep, surprised, grumpy
 
     public init(subscriptions: [Subscription], today: Day) {
-        if subscriptions.isEmpty { self = .senang }
-        else if subscriptions.contains(where: { $0.due < today }) { self = .kesal }
-        else if subscriptions.contains(where: { $0.due == today }) { self = .kaget }
-        else { self = .tidur }
+        if subscriptions.isEmpty { self = .happy }
+        else if subscriptions.contains(where: { $0.due < today }) { self = .grumpy }
+        else if subscriptions.contains(where: { $0.due == today }) { self = .surprised }
+        else { self = .asleep }
     }
 }

@@ -10,7 +10,7 @@ public struct Reminder: Equatable, Sendable {
 
     public let hour: Int
 
-    /// macOS membatasi jumlah notifikasi terjadwal per aplikasi; yang terdekat didahulukan.
+    /// macOS limits the number of scheduled notifications per app; the soonest come first.
     public static let limit = 60
 
     public static func plan(for subs: [Subscription], now: Date, preferences: Preferences,

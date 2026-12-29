@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-/// Daftar langganan per kelompok jatuh tempo, dipakai di jendela utama dan panel menu bar.
+/// Subscriptions grouped by due date, used in the main window and the menu bar panel.
 struct SectionedList: View {
     @ObservedObject var store: SubscriptionStore
     var matches: (Subscription) -> Bool = { _ in true }
@@ -10,7 +10,7 @@ struct SectionedList: View {
 
     var body: some View {
         ScrollView {
-            // Bukan LazyVStack: kartu yang pindah kelompok (misalnya setelah tanggalnya diubah) tidak digambar ulang.
+            // Not a LazyVStack: it does not redraw cards that move to another group, such as after a date change.
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(DueSection.allCases, id: \.self) { section in
                     let items = store.items(in: section).filter(matches)
@@ -32,7 +32,7 @@ struct SectionedList: View {
     }
 }
 
-/// Kartu satu langganan. Yang sudah dekat menampilkan tombol bayar; yang masih lama cukup ringkas.
+/// Card for one subscription. Bills due soon show payment buttons; later ones stay compact.
 struct SubscriptionRow: View {
     let sub: Subscription
     @ObservedObject var store: SubscriptionStore
@@ -137,7 +137,7 @@ struct Banner: View {
     }
 }
 
-/// Peringatan data dan notifikasi, sama di jendela utama dan panel.
+/// Data and notification warnings, shared by the main window and the panel.
 struct Alerts: View {
     @ObservedObject var store: SubscriptionStore
     @ObservedObject var preferences: PreferencesStore

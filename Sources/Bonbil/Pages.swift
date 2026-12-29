@@ -90,9 +90,9 @@ struct SubscriptionsView: View {
             }
             .padding(.horizontal, 22).padding(.top, 24).padding(.bottom, 8)
             if store.subscriptions.isEmpty {
-                message(.senang, lang.remarkEmpty)
+                message(.happy, lang.remarkEmpty)
             } else if !store.subscriptions.contains(where: matches) {
-                message(.kaget, lang.noMatch(needle))
+                message(.surprised, lang.noMatch(needle))
             } else {
                 SectionedList(store: store, matches: matches) { state.editing = .init(subscription: $0) }.padding(.horizontal, 4)
             }
@@ -108,9 +108,9 @@ struct SubscriptionsView: View {
     }
 }
 
-/// Isi alamatnya di sini. Tombol dengan alamat kosong tidak ditampilkan.
+/// Put the addresses here. Buttons without an address are hidden.
 enum SupportLinks {
-    static let donate: URL? = nil      // mis. URL(string: "https://saweria.co/nama")
+    static let donate: URL? = nil      // e.g. URL(string: "https://example.com/donate")
     static let repository = URL(string: "https://github.com/firmnardians/bonbil")
     static let feedback = URL(string: "https://github.com/firmnardians/bonbil/issues")
 }
@@ -120,7 +120,7 @@ struct SupportView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            BonbilView(mood: .senang, size: 170, alive: true)
+            BonbilView(mood: .happy, size: 170, alive: true)
             Text(lang.support).font(.bonbil(26, .bold))
             Text(lang.supportBody).font(.bonbil(15)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             VStack(spacing: 10) {

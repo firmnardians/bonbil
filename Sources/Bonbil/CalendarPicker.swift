@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-/// Pemilih tanggal: pintasan sekali klik, plus kalender besar yang bisa dibuka.
+/// Date picker: one-click shortcuts, plus a large calendar that can be opened.
 struct DuePicker: View {
     @Binding var day: Day
     let today: Day
@@ -41,7 +41,7 @@ struct DuePicker: View {
             .buttonStyle(.plain).help(lang.pickDate)
 
             if open {
-                // Satu klik pada tanggal langsung memilih dan menutup kalender.
+                // One click on a date selects it and closes the calendar.
                 CalendarGrid(day: Binding(get: { day }, set: { picked in
                     withAnimation(.spring(duration: 0.3)) { day = picked; open = false }
                 }), today: today)

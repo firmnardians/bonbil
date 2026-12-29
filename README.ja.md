@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Mascot/mascot-senang-oranye.png" alt="Bonbil" width="150">
+  <img src="Resources/Mascot/mascot-happy-orange.png" alt="Bonbil" width="150">
 </p>
 
 <h1 align="center">Bonbil</h1>
@@ -49,7 +49,7 @@
 
 Bonbilは、メニューバーに住む小さなレシートです。顔を見れば、支払いの状況がすぐわかります。
 
-| <img src="Resources/Mascot/mascot-senang-oranye.png" width="110" alt="にこにこ"> | <img src="Resources/Mascot/mascot-tidur.png" width="110" alt="すやすや"> | <img src="Resources/Mascot/mascot-kaget.png" width="110" alt="びっくり"> | <img src="Resources/Mascot/mascot-kesal.png" width="110" alt="ぷんぷん"> |
+| <img src="Resources/Mascot/mascot-happy-orange.png" width="110" alt="にこにこ"> | <img src="Resources/Mascot/mascot-asleep.png" width="110" alt="すやすや"> | <img src="Resources/Mascot/mascot-surprised.png" width="110" alt="びっくり"> | <img src="Resources/Mascot/mascot-grumpy.png" width="110" alt="ぷんぷん"> |
 | :---: | :---: | :---: | :---: |
 | **にこにこ** | **すやすや** | **びっくり** | **ぷんぷん** |
 | 最初のサブスクを待っています | 今日の支払いはありません | 今日が支払日のものがあります | 期限切れがあります |

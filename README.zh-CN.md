@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Mascot/mascot-senang-oranye.png" alt="Bonbil" width="150">
+  <img src="Resources/Mascot/mascot-happy-orange.png" alt="Bonbil" width="150">
 </p>
 
 <h1 align="center">Bonbil</h1>
@@ -49,7 +49,7 @@
 
 Bonbil 是一张住在菜单栏里的小收据。看一眼它的表情，就知道账单的情况。
 
-| <img src="Resources/Mascot/mascot-senang-oranye.png" width="110" alt="开心"> | <img src="Resources/Mascot/mascot-tidur.png" width="110" alt="睡着了"> | <img src="Resources/Mascot/mascot-kaget.png" width="110" alt="惊讶"> | <img src="Resources/Mascot/mascot-kesal.png" width="110" alt="生气"> |
+| <img src="Resources/Mascot/mascot-happy-orange.png" width="110" alt="开心"> | <img src="Resources/Mascot/mascot-asleep.png" width="110" alt="睡着了"> | <img src="Resources/Mascot/mascot-surprised.png" width="110" alt="惊讶"> | <img src="Resources/Mascot/mascot-grumpy.png" width="110" alt="生气"> |
 | :---: | :---: | :---: | :---: |
 | **开心** | **睡着了** | **惊讶** | **生气** |
 | 等你添加第一个订阅 | 今天没有账单 | 今天有账单要付 | 有逾期账单 |

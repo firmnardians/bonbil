@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Mascot/mascot-senang-oranye.png" alt="Bonbil" width="150">
+  <img src="Resources/Mascot/mascot-happy-orange.png" alt="Bonbil" width="150">
 </p>
 
 <h1 align="center">Bonbil</h1>
@@ -49,7 +49,7 @@
 
 Bonbil은 메뉴 막대에 사는 작은 영수증이에요. 표정만 봐도 결제 상태를 알 수 있어요.
 
-| <img src="Resources/Mascot/mascot-senang-oranye.png" width="110" alt="방긋"> | <img src="Resources/Mascot/mascot-tidur.png" width="110" alt="쿨쿨"> | <img src="Resources/Mascot/mascot-kaget.png" width="110" alt="깜짝"> | <img src="Resources/Mascot/mascot-kesal.png" width="110" alt="뾰로통"> |
+| <img src="Resources/Mascot/mascot-happy-orange.png" width="110" alt="방긋"> | <img src="Resources/Mascot/mascot-asleep.png" width="110" alt="쿨쿨"> | <img src="Resources/Mascot/mascot-surprised.png" width="110" alt="깜짝"> | <img src="Resources/Mascot/mascot-grumpy.png" width="110" alt="뾰로통"> |
 | :---: | :---: | :---: | :---: |
 | **방긋** | **쿨쿨** | **깜짝** | **뾰로통** |
 | 첫 구독을 기다리고 있어요 | 오늘은 결제할 게 없어요 | 오늘 결제할 게 있어요 | 연체가 있어요 |

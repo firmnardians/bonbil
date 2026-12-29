@@ -1,7 +1,7 @@
 import SubscriptionCore
 import SwiftUI
 
-/// Isi jendela: splash, lalu perkenalan (sekali) atau aplikasi utama.
+/// Window content: the splash, then the introduction (once) or the main app.
 struct RootView: View {
     static let size = NSSize(width: 860, height: 620)
 
@@ -62,7 +62,7 @@ struct MainView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        // Sama seperti di panel: formulir lama tidak boleh menimpa perubahan dari tempat lain.
+        // Same as in the panel: an outdated form must not overwrite changes made elsewhere.
         .onChange(of: store.subscriptions) {
             if let sub = state.editing?.subscription, !store.subscriptions.contains(sub) { state.editing = nil }
         }

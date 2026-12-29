@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Mascot/mascot-senang-oranye.png" alt="Bonbil, a smiling orange paper receipt" width="150">
+  <img src="Resources/Mascot/mascot-happy-orange.png" alt="Bonbil, a smiling orange paper receipt" width="150">
 </p>
 
 <h1 align="center">Bonbil</h1>
@@ -49,7 +49,7 @@
 
 Bonbil is a little paper receipt that lives in your menu bar. One look at its face tells you how your bills are doing.
 
-| <img src="Resources/Mascot/mascot-senang-oranye.png" width="110" alt="Happy"> | <img src="Resources/Mascot/mascot-tidur.png" width="110" alt="Asleep"> | <img src="Resources/Mascot/mascot-kaget.png" width="110" alt="Surprised"> | <img src="Resources/Mascot/mascot-kesal.png" width="110" alt="Grumpy"> |
+| <img src="Resources/Mascot/mascot-happy-orange.png" width="110" alt="Happy"> | <img src="Resources/Mascot/mascot-asleep.png" width="110" alt="Asleep"> | <img src="Resources/Mascot/mascot-surprised.png" width="110" alt="Surprised"> | <img src="Resources/Mascot/mascot-grumpy.png" width="110" alt="Grumpy"> |
 | :---: | :---: | :---: | :---: |
 | **Happy** | **Asleep** | **Surprised** | **Grumpy** |
 | Ready for your first subscription | Nothing to pay today | Something is due today | Something is late |

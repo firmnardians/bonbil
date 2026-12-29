@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tanggal kalender tanpa jam dan zona waktu, supaya jatuh tempo tidak bergeser saat zona waktu berubah.
+/// A calendar date without time or time zone, so due dates do not shift when the time zone changes.
 public struct Day: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
     public let year: Int
     public let month: Int
@@ -33,7 +33,7 @@ public struct Day: Hashable, Comparable, Codable, Sendable, CustomStringConverti
 
     private var utcDate: Date { date(timeZone: Self.utc.timeZone) }
 
-    /// Penambahan bulan/tahun dijepit ke akhir bulan (31 Jan + 1 bulan = 28/29 Feb).
+    /// Adding months or years clamps to the end of the month (31 Jan + 1 month = 28/29 Feb).
     public func adding(_ value: Int, _ unit: Cycle.Unit) -> Day {
         let result: Date
         switch unit {
@@ -45,7 +45,7 @@ public struct Day: Hashable, Comparable, Codable, Sendable, CustomStringConverti
         return Day(result, timeZone: Self.utc.timeZone)
     }
 
-    /// 1 = Minggu … 7 = Sabtu.
+    /// 1 = Sunday … 7 = Saturday.
     public var weekday: Int { Self.utc.component(.weekday, from: utcDate) }
 
     public func days(until other: Day) -> Int {
@@ -62,14 +62,14 @@ public struct Day: Hashable, Comparable, Codable, Sendable, CustomStringConverti
         let container = try decoder.singleValueContainer()
         let text = try container.decode(String.self)
         let parts = text.split(separator: "-").compactMap { Int($0) }
-        // Batas ini juga mencegah crash: Calendar mengembalikan nil untuk tahun yang terlalu besar.
+        // This limit also prevents a crash: Calendar returns nil for years that are too large.
         guard parts.count == 3, (1...9999).contains(parts[0]), (1...12).contains(parts[1]), (1...31).contains(parts[2]) else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Tanggal tidak valid: \(text)")
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid date: \(text)")
         }
         let day = Day(parts[0], parts[1], parts[2])
-        // Tolak tanggal yang tidak ada, misalnya 2026-02-31.
+        // Reject dates that do not exist, such as 2026-02-31.
         guard Day(day.utcDate, timeZone: Self.utc.timeZone) == day else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Tanggal tidak valid: \(text)")
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid date: \(text)")
         }
         self = day
     }
