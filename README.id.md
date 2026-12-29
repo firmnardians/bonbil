@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  Gratis dan open source &nbsp;·&nbsp; macOS 14 atau lebih baru &nbsp;·&nbsp; Apple silicon dan Intel
+  Gratis, kodenya terbuka untuk dilihat &nbsp;·&nbsp; macOS 14 atau lebih baru &nbsp;·&nbsp; Apple silicon dan Intel
 </p>
 
 <p align="center">
@@ -60,6 +60,7 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 - **Pengingat sesuai kebutuhan.** Dapatkan notifikasi 14, 7, 3, atau 1 hari sebelumnya, dan pada hari H, di jam yang kamu pilih.
 - **Bayar sekali klik.** Simpan halaman pembayaran langganan, lalu buka dari daftar atau dari notifikasi.
 - **Kalender tagihan.** Lihat tanggal jatuh tempo tiap tagihan dan total untuk sebulan.
+- **Tahu pengeluaranmu.** Lihat rata-rata per bulan atau per tahun, langganan termahal, dan tagihan 6 bulan ke depan.
 - **Tandai sudah dibayar.** Bonbil memindahkan tagihan ke jatuh tempo berikutnya. Salah klik? Urungkan saja.
 - **Siklus apa pun.** Bulanan, tiap 3 bulan, tahunan, atau jumlah hari, minggu, bulan, atau tahun pilihanmu.
 - **Lima mata uang.** USD, IDR, KRW, CNY, dan JPY. Totalnya dipisah dan tidak pernah dikonversi.
@@ -73,6 +74,11 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 <p align="center">
   <img src="docs/images/month.png" alt="Kalender sebulan dengan tiap tagihan di tanggal jatuh temponya, dan total bulan itu" width="700"><br>
   Semua tagihan bulan ini, tepat di tanggalnya
+</p>
+
+<p align="center">
+  <img src="docs/images/spending.png" alt="Halaman Pengeluaran dengan rata-rata per bulan, langganan termahal, dan grafik 6 bulan ke depan" width="700"><br>
+  Pengeluaranmu, dan bulan mana yang paling besar
 </p>
 
 | Semua langganan, urut jatuh tempo | Pengaturan dengan tema gelap |
@@ -188,7 +194,9 @@ Kalau Bonbil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan o
 
 ## Lisensi
 
-Kodenya tersedia dengan [Lisensi MIT](LICENSE). Pembaruan dipasang oleh [Sparkle](https://sparkle-project.org), yang punya [lisensinya sendiri](THIRD-PARTY-LICENSES.txt).
+Kodenya tersedia dengan [Lisensi PolyForm Noncommercial 1.0.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya untuk tujuan nonkomersial, misalnya pemakaian pribadi. Menjualnya atau pemakaian komersial lain perlu izin dulu: [buat issue](https://github.com/firmnardians/bonbil/issues) untuk bertanya. Versi 1.2.0 dan sebelumnya tetap memakai Lisensi MIT.
+
+Pembaruan dipasang oleh [Sparkle](https://sparkle-project.org), yang punya [lisensinya sendiri](THIRD-PARTY-LICENSES.txt).
 
 Nama, maskot, dan ikon Bonbil **tidak** termasuk dalam lisensi itu, dan semua haknya dilindungi. Kamu boleh memakainya tanpa diubah untuk membuat dan menjalankan Bonbil, atau untuk ikut mengembangkan proyek ini. Kalau menerbitkan versimu sendiri, pakai nama, maskot, dan ikon lain.
 

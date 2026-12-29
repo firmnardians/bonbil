@@ -8,7 +8,7 @@ import Testing
 /// SNAPSHOT_DIR=/tmp/x swift test --filter RefreshTests
 @MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil), .serialized)
 struct RefreshTests {
-    enum Screen: String, CaseIterable { case subscriptions, home, calendar, popover }
+    enum Screen: String, CaseIterable { case subscriptions, home, calendar, spending, popover }
     enum Change: String, CaseIterable { case price, dateToOtherSection, paid, delete }
 
     private let today = Day(2026, 12, 29)
@@ -19,9 +19,9 @@ struct RefreshTests {
         switch screen {
         case .popover:
             (view, size) = (AnyView(PopoverView(store: store, preferences: preferences, reminders: reminders, updates: Updates())), PopoverView.size)
-        case .home, .subscriptions, .calendar:
+        case .home, .subscriptions, .calendar, .spending:
             let state = AppState(phase: .main)
-            state.page = screen == .home ? .home : screen == .calendar ? .calendar : .subscriptions
+            state.page = screen == .home ? .home : screen == .calendar ? .calendar : screen == .spending ? .spending : .subscriptions
             (view, size) = (AnyView(RootView(state: state, store: store, preferences: preferences, reminders: reminders, updates: Updates(), finishOnboarding: {})), RootView.size)
         }
         let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
@@ -50,6 +50,7 @@ struct RefreshTests {
     @Test(arguments: Change.allCases) func subscriptionsPage(change: Change) async throws { try await updatesInPlace(.subscriptions, change) }
     @Test(arguments: Change.allCases) func homePage(change: Change) async throws { try await updatesInPlace(.home, change) }
     @Test(arguments: Change.allCases) func calendarPage(change: Change) async throws { try await updatesInPlace(.calendar, change) }
+    @Test(arguments: [Change.price, .delete]) func spendingPage(change: Change) async throws { try await updatesInPlace(.spending, change) }
     @Test(arguments: Change.allCases) func menuBarList(change: Change) async throws { try await updatesInPlace(.popover, change) }
 
     private func updatesInPlace(_ screen: Screen, _ change: Change) async throws {
@@ -119,6 +120,71 @@ struct RefreshTests {
         #expect(try await difference(click(164, 454, "date"), date) < 20)
         #expect(try await difference(click(626, 193, "close"), next) < 20)
         #expect(try await difference(click(295, 101, "now"), now) < 20)
+    }
+
+    /// Real clicks on the spending page: per year, the other currency, then a month in the chart.
+    @Test func spendingClicks() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-refresh-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SubscriptionStore(directory: dir, today: today), preferences = PreferencesStore(directory: dir)
+        preferences.value.currency = .idr
+        store.save(.init(name: "Music", amount: 9, currency: .usd, cycle: Cycle(1, .month), due: today))
+        store.save(.init(name: "Internet", amount: 350_000, currency: .idr, cycle: Cycle(1, .month), due: today))
+        let size = NSSize(width: 664, height: 760)
+        func window(_ period: Spending.Period, _ currency: SubscriptionCore.Currency?, _ opened: Day? = nil) -> NSWindow {
+            let view = NSHostingView(rootView: SpendingView(state: AppState(phase: .main), store: store, preferences: preferences, period: period, currency: currency, opened: opened)
+                .frame(maxWidth: .infinity, maxHeight: .infinity))
+            view.frame = NSRect(origin: .zero, size: size)
+            let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = view
+            return window
+        }
+        func fresh(_ name: String, _ period: Spending.Period, _ currency: SubscriptionCore.Currency?, _ opened: Day? = nil) async throws -> Data {
+            let window = window(period, currency, opened)
+            await spin(0.9)
+            return try pixels(window, .spending, "spending-\(name)-fresh")
+        }
+        let open = window(.month, nil)
+        open.orderFrontRegardless()
+        defer { open.close() }
+        await spin(0.9)
+        func click(_ x: CGFloat, _ y: CGFloat, _ name: String) async throws -> Data {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                open.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: size.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                               windowNumber: open.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+                await spin(0.05)
+            }
+            await spin(0.7)
+            return try pixels(open, .spending, "spending-\(name)")
+        }
+        let year = try await fresh("year", .year, nil), dollars = try await fresh("dollars", .year, .usd)
+        #expect(try difference(year, dollars) > 60)
+        #expect(try await difference(click(605, 40, "year"), year) < 20)
+        #expect(try await difference(click(124, 189, "dollars"), dollars) < 20)
+        let march = try await fresh("march", .year, .usd, Day(2027, 3, 1))
+        #expect(try difference(dollars, march) > 60)
+        #expect(try await difference(click(285, 430, "march"), march) < 20)
+        #expect(try await difference(click(285, 430, "closed"), dollars) < 20)
+
+        for name in ["A", "B", "C", "D"] { store.save(.init(name: name, amount: 9, currency: .usd, cycle: Cycle(1, .month), due: today)) }
+        // In a smaller window the page scrolls down, so the list is in sight.
+        let small = window(.month, .usd)
+        small.setContentSize(NSSize(width: size.width, height: 640))
+        small.orderFrontRegardless()
+        defer { small.close() }
+        await spin(0.9)
+        func scrollView(_ view: NSView) -> NSScrollView? { view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first }
+        let scroll = try #require(small.contentView.flatMap(scrollView))
+        let before = scroll.documentVisibleRect.minY, content = try #require(scroll.documentView).frame.height
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            small.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: 285, y: 640 - 600), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                            windowNumber: small.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+            await spin(0.05)
+        }
+        await spin(0.9)
+        let height = try #require(scroll.documentView).frame.height
+        #expect(before < 1 && height > content + 50 && scroll.documentVisibleRect.maxY > height - 2)
     }
 
     /// The largest difference between two images after shrinking them, because rows can settle a fraction of a pixel apart after an animation.

@@ -16,16 +16,21 @@ struct SectionedList: View {
                 ForEach(DueSection.allCases, id: \.self) { section in
                     let items = store.items(in: section).filter(matches)
                     if let first = items.first.flatMap({ shown.firstIndex(of: $0.id) }) {
-                        HStack {
-                            Text(Wording.section(section, lang)).foregroundStyle(section == .overdue ? Color.red : .primary)
-                            Spacer()
-                            Text(Money.total(items)).foregroundStyle(.secondary)
+                        // As wide as one card, so the total stays close to its title.
+                        CardGrid(spacing: 8) {
+                            HStack {
+                                Text(Wording.section(section, lang)).foregroundStyle(section == .overdue ? Color.red : .primary)
+                                Spacer()
+                                Text(Money.total(items)).foregroundStyle(.secondary)
+                            }
+                            .font(.bonbil(13, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                            .padding(.horizontal, 4).padding(.top, 8)
+                            .enter(.slide, first)
                         }
-                        .font(.bonbil(13, .bold))
-                        .padding(.horizontal, 4).padding(.top, 8)
-                        .enter(.slide, first)
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, sub in
-                            SubscriptionRow(sub: sub, store: store) { edit(sub) }.enter(.slide, first + index)
+                        CardGrid(spacing: 8) {
+                            ForEach(Array(items.enumerated()), id: \.element.id) { index, sub in
+                                SubscriptionRow(sub: sub, store: store) { edit(sub) }.enter(.slide, first + index)
+                            }
                         }
                     }
                 }
@@ -48,18 +53,21 @@ struct SubscriptionRow: View {
         let section = DueSection(due: sub.due, today: store.today)
         VStack(spacing: 11) {
             Button(action: edit) {
-                HStack(spacing: 11) {
+                HStack(spacing: 10) {
                     Avatar(name: sub.name)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(sub.name).font(.bonbil(14, .semibold)).lineLimit(1)
-                        Text(Wording.price(sub, lang)).font(.bonbil(12)).foregroundStyle(.secondary).lineLimit(1)
+                    // Two lines, so a long date does not take room from the name.
+                    VStack(spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(sub.name).font(.bonbil(14, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                            Spacer(minLength: 0)
+                            badge(section).fixedSize()
+                        }
+                        HStack(spacing: 6) {
+                            Text(Wording.price(sub, lang)).font(.bonbil(12)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                            Text(Wording.date(sub.due, lang)).font(.bonbil(11)).foregroundStyle(.secondary).fixedSize()
+                        }
                     }
-                    Spacer(minLength: 6)
-                    VStack(alignment: .trailing, spacing: 3) {
-                        badge(section)
-                        Text(Wording.date(sub.due, lang)).font(.bonbil(11)).foregroundStyle(.secondary)
-                    }
-                    .fixedSize()
                 }
                 .contentShape(Rectangle())
             }
@@ -70,7 +78,8 @@ struct SubscriptionRow: View {
                         Button(lang.pay) { NSWorkspace.shared.open(link) }
                             .buttonStyle(.pill(.filled, .small, wide: true)).help(link.absoluteString)
                     }
-                    Button(action: paid) { Label(lang.markPaid, systemImage: "checkmark") }
+                    // Keeps its full text in narrow cards; the other button gives way.
+                    Button(action: paid) { Label(lang.markPaid, systemImage: "checkmark").fixedSize() }
                         .buttonStyle(.pill(.soft, .small, wide: true))
                         .accessibilityLabel("\(lang.markPaid): \(sub.name)")
                 }
@@ -119,6 +128,7 @@ struct UndoBar: View {
             IconButton(icon: "xmark", label: lang.close, diameter: 24, action: store.dismissUndo)
         }
         .card(padding: 10, radius: 16)
+        .frame(maxWidth: 460)
         .padding(.horizontal, 16).padding(.bottom, 10)
     }
 }
@@ -163,6 +173,7 @@ struct UpdateBar: View {
             }
         }
         .card(padding: 10, radius: 16)
+        .frame(maxWidth: 460)
         .padding(.horizontal, 16).padding(.bottom, 8)
     }
 }

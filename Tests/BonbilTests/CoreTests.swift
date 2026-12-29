@@ -115,6 +115,59 @@ private func tempDir() -> URL {
     }
 }
 
+@Suite struct SpendingTests {
+    private let today = Day(2026, 12, 29)
+
+    @Test func spreadsEveryCycleOverTime() {
+        let cost = { (cycle: Cycle, period: Spending.Period) in sub("A", 120, .usd, cycle, due: Day(2027, 1, 1)).average(per: period) }
+        #expect(cost(Cycle(1, .month), .month) == 120 && cost(Cycle(1, .month), .year) == 1440)
+        #expect(cost(Cycle(1, .year), .month) == 10 && cost(Cycle(1, .year), .year) == 120)
+        #expect(cost(Cycle(3, .month), .month) == 40 && cost(Cycle(2, .year), .year) == 60)
+        #expect(cost(Cycle(1, .day), .year) == 43800 && cost(Cycle(7, .day), .year) == cost(Cycle(1, .week), .year))
+    }
+
+    @Test func keepsCurrenciesApartAndRounds() {
+        let subs = [sub("A", 100, .idr, Cycle(3, .month), due: today), sub("B", 10, .usd, Cycle(1, .week), due: today), sub("C", 100, .jpy, Cycle(1, .year), due: today)]
+        #expect(Spending.currencies(subs) == [.idr, .usd, .jpy])
+        #expect(Spending.total(subs, per: .month) == "Rp 33 + $43.45 + ¥8")
+        #expect(Spending.total([], per: .month).isEmpty)
+    }
+
+    /// A large yearly bill can be cheaper than a small monthly one.
+    @Test func ranksByAverage() {
+        let subs = [sub("Yearly", 100, .usd, Cycle(1, .year), due: today), sub("Monthly", 20, .usd, Cycle(1, .month), due: today),
+                    sub("Also monthly", 20, .usd, Cycle(1, .month), due: today), sub("Other", 1, .idr, Cycle(1, .day), due: today)]
+        #expect(Spending.ranking(subs, in: .usd).map(\.name) == ["Also monthly", "Monthly", "Yearly"])
+    }
+
+    @Test func showsTheNextSixMonths() throws {
+        let subs = [sub("Music", 10, .usd, Cycle(1, .month), due: today), sub("Design", 90, .usd, Cycle(1, .year), due: Day(2027, 3, 14)),
+                    sub("Internet", 5000, .idr, Cycle(1, .month), due: today)]
+        let months = Spending.nextMonths(after: today, subs, in: .usd)
+        #expect(months.map(\.first) == [1, 2, 3, 4, 5, 6].map { Day(2027, $0, 1) })
+        #expect(months.map(\.amount) == [10, 10, 100, 10, 10, 10])
+        let peak = try #require(Spending.peak(of: months, subs, in: .usd))
+        #expect(peak.month == Day(2027, 3, 1) && peak.cause.name == "Design")
+        #expect(Spending.peak(of: Spending.nextMonths(after: today, subs, in: .idr), subs, in: .idr) == nil)
+    }
+
+    /// The list behind a bar must add up to that bar.
+    @Test func listsWhatMakesUpAMonth() {
+        let subs = [sub("Music", 10, .usd, Cycle(1, .month), due: today), sub("Gym", 9, .usd, Cycle(1, .week), due: today),
+                    sub("Design", 90, .usd, Cycle(1, .year), due: Day(2027, 3, 14)), sub("Internet", 5000, .idr, Cycle(1, .month), due: today)]
+        let january = Spending.items(inMonthOf: Day(2027, 1, 1), subs, in: .usd)
+        #expect(january.map(\.subscription.name) == ["Gym", "Music"] && january[0].days.map(\.day) == [5, 12, 19, 26] && january[0].amount == 36)
+        for month in Spending.nextMonths(after: today, subs, in: .usd) {
+            #expect(Spending.items(inMonthOf: month.first, subs, in: .usd).reduce(0) { $0 + $1.amount } == month.amount)
+        }
+    }
+
+    @Test func shortAmounts() {
+        #expect(Money.short(630_000, .idr, .id) == "Rp 630\u{a0}rb" && Money.short(630_000, .krw, .ko) == "₩63만")
+        #expect(Money.short(Decimal(string: "41.5")!, .usd, .en) == "$41.50" && Money.short(1_830_000, .idr, .en) == "Rp 1.83m")
+    }
+}
+
 @Suite struct TextTests {
     @Test(arguments: [("350000", "350000"), ("350.000", "350000"), ("Rp 1.250.000", "1250000"), ("12.50", "12.5"),
                       ("12,5", "12.5"), ("$1,200.50", "1200.5"), ("1.200,50", "1200.5"), ("0", "0")])
@@ -306,7 +359,7 @@ private func tempDir() -> URL {
         p.onboardingDone = true
         #expect(p.hasNews(in: "1.2.0") && !p.hasNews(in: "0.0.0"))
         p.seenVersion = "1.2.0"
-        #expect(!p.hasNews(in: "1.2.0"))
+        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0"))
     }
 
     /// Settings saved before updates existed must not turn them off.

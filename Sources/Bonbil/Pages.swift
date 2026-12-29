@@ -31,7 +31,7 @@ struct HomeView: View {
                 .padding(.bottom, 4)
                 .enter(.rise)
                 if !store.subscriptions.isEmpty {
-                    HStack(spacing: 12) {
+                    CardGrid {
                         summary(lang.toPayNow, due, highlighted: !due.isEmpty)
                         summary(lang.next7Days, week, highlighted: false)
                     }
@@ -40,8 +40,10 @@ struct HomeView: View {
                         Text(lang.upNext(next.name, Wording.date(next.due, lang))).font(.bonbil(14)).foregroundStyle(.secondary)
                             .enter(.rise, 3)
                     }
-                    ForEach(Array((due + week).enumerated()), id: \.element.id) { index, sub in
-                        SubscriptionRow(sub: sub, store: store) { state.editing = .init(subscription: sub) }.enter(.rise, index + 4)
+                    CardGrid {
+                        ForEach(Array((due + week).enumerated()), id: \.element.id) { index, sub in
+                            SubscriptionRow(sub: sub, store: store) { state.editing = .init(subscription: sub) }.enter(.rise, index + 4)
+                        }
                     }
                 }
             }

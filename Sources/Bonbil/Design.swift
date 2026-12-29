@@ -174,6 +174,43 @@ struct FlowLayout: Layout {
     }
 }
 
+/// Cards in equal columns. A wider window gets more columns instead of stretched cards.
+struct CardGrid: Layout {
+    var minimum: CGFloat = 250
+    var spacing: CGFloat = 12
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.map { $0.isFinite ? $0 : minimum } ?? minimum
+        let rows = rowHeights(width, subviews)
+        return CGSize(width: width, height: rows.reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (columns, width) = columns(bounds.width)
+        var y = bounds.minY
+        for (row, height) in rowHeights(bounds.width, subviews).enumerated() {
+            for index in row * columns..<min((row + 1) * columns, subviews.count) {
+                let x = bounds.minX + CGFloat(index % columns) * (width + spacing)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: nil))
+            }
+            y += height + spacing
+        }
+    }
+
+    private func columns(_ width: CGFloat) -> (count: Int, width: CGFloat) {
+        let count = max(1, Int((width + spacing) / (minimum + spacing)))
+        return (count, max(0, (width - spacing * CGFloat(count - 1)) / CGFloat(count)))
+    }
+
+    private func rowHeights(_ width: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+        let (count, column) = columns(width)
+        return stride(from: 0, to: subviews.count, by: count).map { start in
+            subviews[start..<min(start + count, subviews.count)]
+                .map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+        }
+    }
+}
+
 /// Text field with rounded corners and a colored border when focused.
 struct SoftField: View {
     let label: String

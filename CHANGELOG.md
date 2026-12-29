@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- New Spending page: the average per month or year, the most expensive subscriptions, and the bills of the next 6 months. Click a month to see what is in it
+- Subscriptions are shown as cards in columns, so nothing is stretched in a large window
+- The license is now PolyForm Noncommercial 1.0.0. Versions up to and including 1.2.0 remain under the MIT License
+
 ## 1.2.0
 
 - Bonbil looks for new versions, downloads them and installs them when you click Install

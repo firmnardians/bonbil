@@ -66,6 +66,7 @@ struct MainView: View {
                     case .home: HomeView(state: state, store: store, preferences: preferences)
                     case .subscriptions: SubscriptionsView(state: state, store: store)
                     case .calendar: CalendarView(state: state, store: store)
+                    case .spending: SpendingView(state: state, store: store, preferences: preferences)
                     case .settings: SettingsView(state: state, store: store, preferences: preferences, reminders: reminders, updates: updates)
                     case .support: SupportView()
                     }
@@ -103,6 +104,7 @@ struct MainView: View {
             item(.home, lang.home, "house.fill")
             item(.subscriptions, lang.subscriptions, "creditcard.fill")
             item(.calendar, lang.calendar, "calendar")
+            item(.spending, lang.spending, "chart.bar.fill")
             item(.settings, lang.settings, "gearshape.fill")
             Spacer()
             item(.support, lang.support, "heart.fill")

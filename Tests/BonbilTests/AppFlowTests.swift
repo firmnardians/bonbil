@@ -125,5 +125,7 @@ struct AppFlowTests {
         button.performClick(nil); spinBlocking(0.6)
         #expect(!delegate.popover.isShown)
         delegate.preferences.value.showInMenuBar = false
+        // The closing panel can stop the run loop a little later, which would end the test process before it reports.
+        spinBlocking(1.5)
     }
 }

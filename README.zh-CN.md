@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  免费开源 &nbsp;·&nbsp; macOS 14 或更高版本 &nbsp;·&nbsp; 支持 Apple 芯片和 Intel
+  免费，源代码公开 &nbsp;·&nbsp; macOS 14 或更高版本 &nbsp;·&nbsp; 支持 Apple 芯片和 Intel
 </p>
 
 <p align="center">
@@ -60,6 +60,7 @@ Bonbil 是一张住在菜单栏里的小收据。看一眼它的表情，就知�
 - **提醒由你决定。** 可选择提前 14、7、3、1 天以及到期当天，在你设定的时间收到通知。
 - **一键前往付款。** 保存订阅的付款页面，就能从列表或通知中直接打开。
 - **账单日历。** 查看每笔账单在哪天到期，以及整个月的总额。
+- **了解支出。** 查看每月或每年的平均支出、最贵的订阅，以及未来 6 个月的账单。
 - **标记已付。** 账单会自动跳到下一个到期日。点错了也可以撤销。
 - **任意付款周期。** 每月、每 3 个月、每年，或自定义天数、周数、月数和年数。
 - **五种货币。** 支持 USD、IDR、KRW、CNY 和 JPY。各货币分别合计，不做换算。
@@ -73,6 +74,11 @@ Bonbil 是一张住在菜单栏里的小收据。看一眼它的表情，就知�
 <p align="center">
   <img src="docs/images/month.png" alt="月历上按到期日显示每笔账单，并显示当月总额" width="700"><br>
   一个月的账单，日历上一目了然
+</p>
+
+<p align="center">
+  <img src="docs/images/spending.png" alt="支出页面，显示每月平均支出、最贵的订阅和未来 6 个月的图表" width="700"><br>
+  你的支出，以及哪个月花费最多
 </p>
 
 | 按到期日排列的所有订阅 | 深色主题下的设置 |
@@ -188,7 +194,9 @@ open build/Bonbil.app
 
 ## 许可证
 
-代码以 [MIT 许可证](LICENSE)发布。更新由 [Sparkle](https://sparkle-project.org) 安装，它有[自己的许可证](THIRD-PARTY-LICENSES.txt)。
+代码以 [PolyForm Noncommercial 许可证 1.0.0](LICENSE) 发布。你可以出于非商业目的（例如个人使用）使用、修改和分享代码。出售或其他商业用途需要事先获得许可，请[提交 issue](https://github.com/firmnardians/bonbil/issues) 咨询。1.2.0 及更早版本仍适用 MIT 许可证。
+
+更新由 [Sparkle](https://sparkle-project.org) 安装，它有[自己的许可证](THIRD-PARTY-LICENSES.txt)。
 
 Bonbil 的名称、吉祥物和应用图标**不**在该许可证范围内，保留所有权利。你可以在不修改的前提下，将它们用于构建和运行 Bonbil，或参与本项目。如果要发布自己的版本，请使用不同的名称、吉祥物和图标。
 

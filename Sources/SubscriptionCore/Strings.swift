@@ -28,10 +28,37 @@ public extension Language {
     var home: String { self("Home", "Beranda", "홈", "主页", "ホーム") }
     var subscriptions: String { self("Subscriptions", "Langganan", "구독", "订阅", "サブスク") }
     var calendar: String { self("Calendar", "Kalender", "캘린더", "日历", "カレンダー") }
+    var spending: String { self("Spending", "Pengeluaran", "지출", "支出", "支出") }
     var settings: String { self("Settings", "Pengaturan", "설정", "设置", "設定") }
     var support: String { self("Support Bonbil", "Dukung Bonbil", "Bonbil 응원하기", "支持 Bonbil", "Bonbilを応援") }
     var notificationsOff: String { self("Notifications are off for Bonbil.", "Notifikasi dimatikan untuk Bonbil.", "Bonbil 알림이 꺼져 있어요.", "Bonbil 的通知已关闭。", "Bonbilの通知がオフです。") }
     var turnOn: String { self("Turn on", "Nyalakan", "켜기", "去开启", "オンにする") }
+}
+
+// MARK: Spending
+public extension Language {
+    func per(_ period: Spending.Period) -> String {
+        switch period {
+        case .month: self("Per month", "Per bulan", "월 단위", "每月", "1か月")
+        case .year: self("Per year", "Per tahun", "연 단위", "每年", "1年")
+        }
+    }
+    func average(per period: Spending.Period) -> String {
+        switch period {
+        case .month: self("Average per month", "Rata-rata per bulan", "월평균", "平均每月", "1か月の平均")
+        case .year: self("Average per year", "Rata-rata per tahun", "연평균", "平均每年", "1年の平均")
+        }
+    }
+    func subscriptionCount(_ n: Int) -> String { self("\(n) subscription\(s(n))", "\(n) langganan", "구독 \(n)개", "\(n) 个订阅", "サブスク\(n)件") }
+    var mostExpensive: String { self("Most expensive", "Paling mahal", "비싼 순", "按价格从高到低", "高い順") }
+    var next6Months: String { self("Bills in the next 6 months", "Tagihan 6 bulan ke depan", "앞으로 6개월 결제 금액", "未来 6 个月的账单", "今後6か月の支払い") }
+    func peak(month: String, cause: String) -> String {
+        self("\(month) costs the most, because of \(cause)", "\(month) paling besar, karena \(cause)", "\(month)에 가장 많이 나가요. 이유: \(cause)",
+             "\(month)最多，因为有 \(cause)", "\(month)が最も多くなります（\(cause)）")
+    }
+    var sameEveryMonth: String { self("The same every month", "Sama setiap bulan", "매달 같아요", "每个月都一样", "毎月同じ金額です") }
+    func showAll(_ n: Int) -> String { self("Show all \(n)", "Tampilkan semua (\(n))", "\(n)개 모두 보기", "显示全部 \(n) 个", "\(n)件すべて表示") }
+    var showLess: String { self("Show less", "Tampilkan sedikit", "간단히 보기", "收起", "表示を減らす") }
 }
 
 // MARK: Time and bills
@@ -219,17 +246,33 @@ public extension Language {
                                 "这里会用你的语言显示一次更新内容。",
                                 "変更点をここで一度だけ、お使いの言語でお知らせします。")),
         ]
+        case "1.3.0": [
+            Change(icon: "chart.bar.fill",
+                   title: self("See what you spend", "Lihat pengeluaranmu", "지출을 한눈에", "支出一目了然", "支出がひと目でわかる"),
+                   detail: self("The new Spending page shows your average, the most expensive subscriptions and the next 6 months.",
+                                "Halaman Pengeluaran menampilkan rata-rata, langganan termahal, dan 6 bulan ke depan.",
+                                "새 지출 페이지에서 평균 금액, 비싼 구독, 앞으로 6개월의 결제를 볼 수 있어요.",
+                                "新的“支出”页面会显示平均支出、最贵的订阅和未来 6 个月的账单。",
+                                "新しい「支出」ページで、平均額、高いサブスク、今後6か月の支払いを確認できます。")),
+            Change(icon: "square.grid.2x2.fill",
+                   title: self("Tidier lists", "Daftar lebih rapi", "더 깔끔한 목록", "列表更整洁", "一覧がすっきり"),
+                   detail: self("Subscriptions are now cards that fit any window size.",
+                                "Langganan kini berupa kartu yang pas di jendela ukuran apa pun.",
+                                "구독이 창 크기에 맞는 카드로 표시돼요.",
+                                "订阅现在以卡片显示，适应任何窗口大小。",
+                                "サブスクが、ウインドウの大きさに合わせたカードで表示されます。")),
+        ]
         default: []
         }
     }
     var updates: String { self("Updates", "Pembaruan", "업데이트", "更新", "アップデート") }
     var updateAutomatically: String { self("Look for new versions", "Cari versi baru", "새 버전 자동 확인", "自动查找新版本", "新しいバージョンを自動で確認") }
     var updateNote: String {
-        self("Bonbil asks GitHub when it opens, and then once a day. Your list is never sent.",
-             "Bonbil bertanya ke GitHub saat dibuka, lalu sekali sehari. Daftarmu tidak pernah dikirim.",
-             "Bonbil을 열 때와 하루에 한 번 GitHub에 확인해요. 내 목록은 보내지 않아요.",
-             "Bonbil 会在打开时以及每天一次向 GitHub 查询，绝不会发送你的列表。",
-             "起動時と1日1回、GitHubに確認します。サブスクの一覧は送信しません。")
+        self("Bonbil checks every day and downloads new versions for you. Your subscriptions stay on this Mac.",
+             "Bonbil memeriksa setiap hari dan mengunduhnya untukmu. Data langgananmu tetap di Mac ini.",
+             "매일 확인하고 새 버전을 미리 다운로드해요. 구독 정보는 이 Mac에만 저장돼요.",
+             "Bonbil 每天检查，并为你下载新版本。你的订阅数据只保存在这台 Mac 上。",
+             "毎日確認し、新しいバージョンをダウンロードします。サブスクの情報はこのMacにだけ保存されます。")
     }
     func updateReady(_ v: String) -> String { self("Bonbil \(v) is ready to install", "Bonbil \(v) siap dipasang", "Bonbil \(v) 설치 준비가 됐어요", "Bonbil \(v) 可以安装了", "Bonbil \(v)をインストールできます") }
     var install: String { self("Install", "Pasang", "설치", "安装", "インストール") }

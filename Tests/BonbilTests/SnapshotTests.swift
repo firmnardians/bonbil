@@ -112,6 +112,19 @@ struct SnapshotTests {
         }
     }
 
+    /// Cards must keep a comfortable width in every window size.
+    @Test func windowSizes() async throws {
+        let store = makeStore(filled: true)
+        for (name, size) in [("small", NSSize(width: 760, height: 560)), ("normal", RootView.size), ("wide", NSSize(width: 1400, height: 860))] {
+            for page in [AppState.Page.home, .subscriptions, .spending, .settings] {
+                try await write(root(store, prefs { _ in }, .main, page, size: size), "size-\(page)-\(name)", active: true)
+            }
+        }
+        for language in Language.allCases {
+            try await write(root(store, prefs { $0.language = language }, .main, .home, size: NSSize(width: 760, height: 700)), "size-home-\(language.rawValue)", active: true)
+        }
+    }
+
     @Test func calendar() async throws {
         let store = makeStore(filled: true), small = NSSize(width: 760, height: 560)
         store.save(.init(name: "Gym", amount: 9, currency: .usd, cycle: Cycle(1, .week), due: Day(2026, 12, 30)))
@@ -126,6 +139,31 @@ struct SnapshotTests {
             let view = CalendarView(state: AppState(phase: .main), store: store, month: month, selected: selected)
             try await write(host(view.background(SoftBackground()).bonbilStyle(p.value), NSSize(width: 664, height: 606)), "calendar-\(name)")
         }
+    }
+
+    @Test func spending() async throws {
+        let store = makeStore(filled: true)
+        store.save(.init(name: "Gym", amount: 9, currency: .usd, cycle: Cycle(1, .week), due: Day(2026, 12, 30)))
+        for language in Language.allCases {
+            try await write(root(store, prefs { $0.language = language }, .main, .spending), "spending-\(language.rawValue)", dark: language == .ko)
+        }
+        let one = makeStore(filled: false)
+        for (name, amount, cycle, due) in [("Internet", 350_000, Cycle(1, .month), Day(2027, 1, 5)), ("Kursus online", 180_000, Cycle(1, .month), Day(2027, 1, 9)),
+                                           ("Desain", 1_200_000, Cycle(1, .year), Day(2027, 3, 14)), ("Musik", 55_000, Cycle(1, .month), Day(2027, 1, 2)),
+                                           ("Penyimpanan", 45_000, Cycle(1, .month), Day(2027, 1, 20)), ("Berita", 30_000, Cycle(1, .month), Day(2027, 1, 21))] {
+            one.save(.init(name: name, amount: Decimal(amount), currency: .idr, cycle: cycle, due: due))
+        }
+        let purple = prefs { $0.mascotColor = .purple }
+        try await write(root(one, purple, .main, .spending, size: NSSize(width: 860, height: 760)), "spending-one", active: true)
+        try await write(root(one, purple, .main, .spending, size: NSSize(width: 760, height: 560)), "spending-small")
+        try await write(root(makeStore(filled: false), purple, .main, .spending), "spending-empty")
+        for language in Language.allCases {
+            let p = prefs { $0.language = language; $0.mascotColor = .orange }
+            let month = SpendingView(state: AppState(phase: .main), store: store, preferences: p, currency: .usd, opened: Day(2027, 3, 1))
+            try await write(host(month.background(SoftBackground()).bonbilStyle(p.value), NSSize(width: 664, height: 960)), "spending-month-\(language.rawValue)", dark: language == .ko)
+        }
+        let year = SpendingView(state: AppState(phase: .main), store: one, preferences: purple, period: .year)
+        try await write(host(year.background(SoftBackground()).bonbilStyle(purple.value), NSSize(width: 664, height: 700)), "spending-year")
     }
 
     @Test func onboarding() async throws {
@@ -155,9 +193,13 @@ struct SnapshotTests {
         }
         for language in Language.allCases {
             let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
-            let view = NSHostingView(rootView: WhatsNewView(version: "1.2.0", close: {}).bonbilStyle(p.value))
+            let view = NSHostingView(rootView: WhatsNewView(version: "1.3.0", close: {}).bonbilStyle(p.value))
             view.frame = NSRect(origin: .zero, size: view.fittingSize)
             try await write(view, "news-\(language.rawValue)", dark: language == .ko, active: true)
+        }
+        for language in Language.allCases {
+            try await write(root(store, prefs { $0.language = language }, .main, .settings, size: NSSize(width: 760, height: 1240),
+                                 updates: Updates(phase: .upToDate, isAvailable: true)), "update-note-\(language.rawValue)", active: true)
         }
         let phases: [(String, Updates.Phase)] = [("idle", .idle), ("newest", .upToDate), ("downloading", .downloading(0.42)), ("ready", .ready(version: "1.2.0")),
                                                  ("installing", .installing), ("offline", .failed(whileInstalling: false)), ("failed", .failed(whileInstalling: true))]
@@ -182,6 +224,7 @@ struct SnapshotTests {
         let reminders = ReminderCenter(store: store, preferences: light)
         try await write(root(store, light, .main), "readme-home", active: true)
         try await write(root(store, light, .main, .subscriptions), "readme-subscriptions", active: true)
+        try await write(root(store, light, .main, .spending, size: NSSize(width: 860, height: 740)), "readme-spending", active: true)
         try await write(root(store, dark, .main, .settings), "readme-settings", dark: true, active: true)
         try await write(form(store.subscriptions[1], light, calendar: true), "readme-form", wait: 0.9, active: true)
         try await write(host(PopoverView(store: store, preferences: light, reminders: reminders, updates: Updates()), PopoverView.size), "readme-panel", active: true)

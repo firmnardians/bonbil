@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  Free and open source &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Apple silicon and Intel
+  Free, with public source code &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Apple silicon and Intel
 </p>
 
 <p align="center">
@@ -60,6 +60,7 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 - **Reminders that fit you.** Get notified 14, 7, 3 or 1 days before, and on the day itself, at the hour you choose.
 - **Pay in one click.** Save the payment page of a subscription and open it from the list or the notification.
 - **A calendar of your bills.** See which day each bill is due and how much the whole month costs.
+- **Know what you spend.** See your average per month or year, the most expensive subscriptions and the next 6 months.
 - **Mark as paid.** Bonbil moves the bill to its next due date. Clicked by accident? Undo it.
 - **Any billing cycle.** Monthly, every 3 months, yearly, or your own number of days, weeks, months or years.
 - **Five currencies.** USD, IDR, KRW, CNY and JPY. Totals are kept apart and never converted.
@@ -73,6 +74,11 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 <p align="center">
   <img src="docs/images/month.png" alt="A month calendar with each bill on its due date, and the total for the month" width="700"><br>
   The month at a glance, with every bill on its date
+</p>
+
+<p align="center">
+  <img src="docs/images/spending.png" alt="The Spending page with the average per month, the most expensive subscriptions and a chart of the next 6 months" width="700"><br>
+  What you spend, and which month will cost the most
 </p>
 
 | Every subscription, sorted by due date | Settings in the dark theme |
@@ -182,7 +188,9 @@ If Bonbil helps you, a star on this repository helps other people find it.
 
 ## License
 
-The code is available under the [MIT License](LICENSE). Updates are installed by [Sparkle](https://sparkle-project.org), which has [its own license](THIRD-PARTY-LICENSES.txt).
+The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/firmnardians/bonbil/issues) to ask. Versions up to and including 1.2.0 remain available under the MIT License.
+
+Updates are installed by [Sparkle](https://sparkle-project.org), which has [its own license](THIRD-PARTY-LICENSES.txt).
 
 The Bonbil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawing in `design/mascot.py` and `design/export.py`.
 

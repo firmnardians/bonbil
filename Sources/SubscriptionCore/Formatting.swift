@@ -69,6 +69,8 @@ public enum Wording {
     public static func longDate(_ day: Day, _ lang: Language) -> String { format(day, "EEEEdMMMMyyyy", lang) }
     public static func month(_ day: Day, _ lang: Language) -> String { format(day, "MMMMyyyy", lang) }
 
+    /// "Mar", for small places such as charts.
+    public static func shortMonth(_ day: Day, _ lang: Language) -> String { format(day, "LLL", lang) }
     public static func monthName(_ day: Day, _ lang: Language) -> String { format(day, "LLLL", lang) }
     /// Without the year, for places that already show it.
     public static func shortDate(_ day: Day, _ lang: Language) -> String { format(day, "EEEdMMM", lang) }
