@@ -25,7 +25,7 @@ body:
     attributes:
       label: Bonbil version
       description: You can find it in Settings → Data.
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations:
       required: true
   - type: input

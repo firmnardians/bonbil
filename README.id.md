@@ -59,6 +59,7 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 - **Selalu terlihat.** Menu bar menampilkan tagihan yang telat, yang jatuh tempo hari ini, dan yang berikutnya.
 - **Pengingat sesuai kebutuhan.** Dapatkan notifikasi 14, 7, 3, atau 1 hari sebelumnya, dan pada hari H, di jam yang kamu pilih.
 - **Bayar sekali klik.** Simpan halaman pembayaran langganan, lalu buka dari daftar atau dari notifikasi.
+- **Kalender tagihan.** Lihat tanggal jatuh tempo tiap tagihan dan total untuk sebulan.
 - **Tandai sudah dibayar.** Bonbil memindahkan tagihan ke jatuh tempo berikutnya. Salah klik? Urungkan saja.
 - **Siklus apa pun.** Bulanan, tiap 3 bulan, tahunan, atau jumlah hari, minggu, bulan, atau tahun pilihanmu.
 - **Lima mata uang.** USD, IDR, KRW, CNY, dan JPY. Totalnya dipisah dan tidak pernah dikonversi.
@@ -67,6 +68,11 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 - **Cadangan.** Ekspor daftarmu ke file, lalu impor di Mac lain.
 
 ## Tampilan
+
+<p align="center">
+  <img src="docs/images/month.png" alt="Kalender sebulan dengan tiap tagihan di tanggal jatuh temponya, dan total bulan itu" width="700"><br>
+  Semua tagihan bulan ini, tepat di tanggalnya
+</p>
 
 | Semua langganan, urut jatuh tempo | Pengaturan dengan tema gelap |
 | :---: | :---: |

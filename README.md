@@ -59,6 +59,7 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 - **Always in sight.** The menu bar shows what is late, what is due today and what comes next.
 - **Reminders that fit you.** Get notified 14, 7, 3 or 1 days before, and on the day itself, at the hour you choose.
 - **Pay in one click.** Save the payment page of a subscription and open it from the list or the notification.
+- **A calendar of your bills.** See which day each bill is due and how much the whole month costs.
 - **Mark as paid.** Bonbil moves the bill to its next due date. Clicked by accident? Undo it.
 - **Any billing cycle.** Monthly, every 3 months, yearly, or your own number of days, weeks, months or years.
 - **Five currencies.** USD, IDR, KRW, CNY and JPY. Totals are kept apart and never converted.
@@ -67,6 +68,11 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 - **Backups.** Export your list to a file and import it on another Mac.
 
 ## Screenshots
+
+<p align="center">
+  <img src="docs/images/month.png" alt="A month calendar with each bill on its due date, and the total for the month" width="700"><br>
+  The month at a glance, with every bill on its date
+</p>
 
 | Every subscription, sorted by due date | Settings in the dark theme |
 | :---: | :---: |

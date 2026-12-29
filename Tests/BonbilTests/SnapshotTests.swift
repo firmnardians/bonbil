@@ -164,6 +164,13 @@ struct SnapshotTests {
         try await write(form(store.subscriptions[1], light, calendar: true), "readme-form", wait: 0.9, active: true)
         try await write(host(PopoverView(store: store, preferences: light, reminders: reminders), PopoverView.size), "readme-panel", active: true)
 
+        let january = SubscriptionStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-snap-\(UUID().uuidString)"), today: Day(2027, 1, 3))
+        for (name, amount, day) in [("AI subscription", "20", 3), ("Movies & TV", "15.49", 12), ("Cloud storage", "2.99", 14),
+                                    ("Online course", "24", 21), ("Internet", "45", 29), ("Music", "10.99", 29)] {
+            january.save(.init(name: name, amount: Decimal(string: amount)!, currency: .usd, cycle: Cycle(1, .month), due: Day(2027, 1, day), payURL: "example.com"))
+        }
+        try await write(root(january, light, .main, .calendar), "readme-month", active: true)
+
         // The real menu bar text, with the mascot in the same place as in MascotView.
         let title = StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, .en))
         let mascot = try #require(MascotImage.menuBar(Mood(subscriptions: store.subscriptions, today: today), .orange))

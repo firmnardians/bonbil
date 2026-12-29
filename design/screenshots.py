@@ -27,7 +27,7 @@ bar = ('<div style="position:absolute;left:0;top:0;width:1200px;height:32px;back
        + at(963, 5, img("menubar", 103))
        + at(1080, 8, '<span style="font-size:13px;font-weight:500;white-space:nowrap;color:#2a1510">Tue 29 Dec&ensp;09:41</span>'))
 page("hero", backdrop + bar + at(48, 84, window("home", 800)) + at(790, 46, panel))
-for name in ["subscriptions", "settings"]:
+for name in ["subscriptions", "month", "settings"]:
     page(name, at(40, 24, window(name, 860)))
 page("calendar", at(40, 24, f'<div style="border-radius:14px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 18px 40px rgba(60,20,10,.28)">{img("form", 430)}</div>'))
 page("download", '<div style="margin:4px;width:252px;height:56px;border-radius:28px;background:linear-gradient(#ff7a52,#e8532b);color:#fff;'
