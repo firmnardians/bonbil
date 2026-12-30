@@ -168,6 +168,35 @@ struct SnapshotTests {
         try await write(host(year.background(SoftBackground()).bonbilStyle(purple.value), NSSize(width: 664, height: 700)), "spending-year")
     }
 
+    /// Servers of several projects share a name; the group tells them apart inside the app only.
+    @Test func groups() async throws {
+        let store = makeStore(filled: false)
+        for (name, amount, cycle, due, group) in [
+            ("VPS", 150_000, Cycle(1, .month), today, "Bonbil"), ("VPS", 210_000, Cycle(1, .month), Day(2027, 1, 2), "Gembil"),
+            ("VPS", 480_000, Cycle(1, .month), Day(2027, 1, 14), "Office"), ("Domain", 220_000, Cycle(1, .year), Day(2027, 1, 14), "Bonbil"),
+            ("Layanan penyimpanan cadangan", 90_000, Cycle(3, .month), Day(2027, 2, 3), "Proyek dengan nama yang panjang"), ("Musik", 55_000, Cycle(1, .month), Day(2027, 1, 5), nil),
+        ] {
+            store.save(.init(name: name, amount: Decimal(amount), currency: .idr, cycle: cycle, due: due, payURL: "example.com", group: group))
+        }
+        for (name, size) in [("small", NSSize(width: 760, height: 560)), ("normal", RootView.size)] {
+            for page in [AppState.Page.home, .subscriptions, .calendar] {
+                try await write(root(store, prefs { _ in }, .main, page, size: size), "group-\(page)-\(name)", active: true)
+            }
+        }
+        try await write(root(store, prefs { _ in }, .main, .spending, size: NSSize(width: 760, height: 1100)), "group-spending", active: true)
+        for language in Language.allCases {
+            let p = prefs { $0.language = language }
+            let view = FormView(original: store.subscriptions[0], today: today, currency: .idr, groups: Subscription.groups(in: store.subscriptions),
+                                save: { _ in }, delete: { _ in }, cancel: {}).bonbilStyle(p.value)
+            try await write(host(view, NSSize(width: 430, height: 820)), "group-form-\(language.rawValue)", dark: language == .ko, active: true)
+        }
+        let p = prefs { _ in }
+        try await write(host(PopoverView(store: store, preferences: p, reminders: ReminderCenter(store: store, preferences: p), updates: Updates()), PopoverView.size), "group-panel", active: true)
+        let bar = NSImageView(image: StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, .id)))
+        bar.frame = NSRect(origin: .zero, size: bar.image!.size)
+        try await write(bar, "group-menubar", clear: true)
+    }
+
     @Test func onboarding() async throws {
         let store = makeStore(filled: false)
         for (step, language) in zip(OnboardingView.Step.allCases, [Language.en, .ko, .ja, .zhHans]) {
@@ -195,7 +224,7 @@ struct SnapshotTests {
         }
         for language in Language.allCases {
             let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
-            let view = NSHostingView(rootView: WhatsNewView(version: "1.3.0", close: {}).bonbilStyle(p.value))
+            let view = NSHostingView(rootView: WhatsNewView(version: "1.4.0", close: {}).bonbilStyle(p.value))
             view.frame = NSRect(origin: .zero, size: view.fittingSize)
             try await write(view, "news-\(language.rawValue)", dark: language == .ko, active: true)
         }

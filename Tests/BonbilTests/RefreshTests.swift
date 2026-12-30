@@ -187,6 +187,56 @@ struct RefreshTests {
         #expect(before < 1 && height > content + 50 && scroll.documentVisibleRect.maxY > height - 2)
     }
 
+    /// Real clicks: list one group, add to it, open a group from the spending page, and choose one in the form.
+    @Test func groupClicks() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-refresh-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SubscriptionStore(directory: dir, today: today), preferences = PreferencesStore(directory: dir), state = AppState(phase: .main)
+        preferences.value.language = .id
+        for (group, amount) in [("Bonbil", 150_000), ("Gembil", 210_000), ("Office", 480_000)] {
+            store.save(.init(name: "VPS", amount: Decimal(amount), currency: .idr, cycle: Cycle(1, .month), due: today, group: group))
+        }
+        func click(_ x: CGFloat, _ y: CGFloat, _ view: some View, _ size: NSSize, after first: [(CGFloat, CGFloat)] = []) async throws {
+            let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height).bonbilStyle(preferences.value))
+            host.frame = NSRect(origin: .zero, size: size)
+            let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            window.orderFrontRegardless()
+            defer { window.close() }
+            await spin(0.8)
+            for (x, y) in first + [(x, y)] {
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    window.sendEvent(try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: size.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                                     windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+                    await spin(0.05)
+                }
+                await spin(0.3)
+            }
+        }
+        let page = NSSize(width: 664, height: 620), list = SubscriptionsView(state: state, store: store)
+        try await click(195, 88, list, page)
+        #expect(state.group == "Gembil")
+        try await click(590, 42, list, page)
+        #expect(state.editing?.subscription == nil && state.editing?.group == "Gembil")
+        try await click(52, 88, list, page)
+        #expect(state.group == nil)
+
+        // Below the total and the three most expensive ones: the first row is the largest group.
+        try await click(60, 459, SpendingView(state: state, store: store, preferences: preferences), NSSize(width: 564, height: 900))
+        #expect(state.group == "Office" && state.page == .subscriptions)
+
+        var saved: Subscription?
+        let form = FormView(original: store.subscriptions[0], today: today, currency: .idr, groups: Subscription.groups(in: store.subscriptions),
+                            save: { saved = $0 }, delete: { _ in }, cancel: {})
+        try await click(238, 785, form, NSSize(width: 430, height: 820), after: [(120, 615)])
+        #expect(saved?.group == "Gembil" && saved?.name == "VPS")
+        saved = nil
+        // A click on the chosen group clears it.
+        try await click(238, 785, form, NSSize(width: 430, height: 820), after: [(49, 615)])
+        #expect(saved != nil && saved?.group == nil)
+    }
+
     /// The largest difference between two images after shrinking them, because rows can settle a fraction of a pixel apart after an animation.
     private func difference(_ a: Data, _ b: Data) throws -> Int {
         let small = try [a, b].map { data in

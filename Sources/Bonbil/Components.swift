@@ -59,6 +59,7 @@ struct SubscriptionRow: View {
                     VStack(spacing: 3) {
                         HStack(spacing: 6) {
                             Text(sub.name).font(.bonbil(14, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                            if let group = sub.group { GroupTag(name: group) }
                             Spacer(minLength: 0)
                             badge(section).fixedSize()
                         }
@@ -81,7 +82,7 @@ struct SubscriptionRow: View {
                     // Keeps its full text in narrow cards; the other button gives way.
                     Button(action: paid) { Label(lang.markPaid, systemImage: "checkmark").fixedSize() }
                         .buttonStyle(.pill(.soft, .small, wide: true))
-                        .accessibilityLabel("\(lang.markPaid): \(sub.name)")
+                        .accessibilityLabel("\(lang.markPaid): \(sub.fullName)")
                 }
             }
         }
@@ -122,7 +123,7 @@ struct UndoBar: View {
     var body: some View {
         HStack(spacing: 9) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-            Text(lang.paidNotice(paid.name)).font(.bonbil(13, .medium)).lineLimit(1)
+            Text(lang.paidNotice(paid.fullName)).font(.bonbil(13, .medium)).lineLimit(1)
             Spacer()
             Button(lang.undo, action: store.undoLastPaid).buttonStyle(.pill(.soft, .small))
             IconButton(icon: "xmark", label: lang.close, diameter: 24, action: store.dismissUndo)

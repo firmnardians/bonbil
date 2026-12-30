@@ -65,9 +65,11 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
     public private(set) var anchor: Day
     public private(set) var paidPeriods: Int
     public var payURL: String?
+    /// Optional, such as a project. Shown only inside the app, never in the menu bar or in notifications.
+    public var group: String?
 
     public init(id: UUID = UUID(), name: String, amount: Decimal, currency: Currency,
-                cycle: Cycle, due: Day, payURL: String? = nil) {
+                cycle: Cycle, due: Day, payURL: String? = nil, group: String? = nil) {
         self.id = id
         self.name = name
         self.amount = amount
@@ -76,9 +78,25 @@ public struct Subscription: Identifiable, Codable, Hashable, Sendable {
         self.anchor = due
         self.paidPeriods = 0
         self.payURL = payURL
+        self.group = group
     }
 
     public var due: Day { anchor.adding(cycle.count * paidPeriods, cycle.unit) }
+
+    /// Tells subscriptions with the same name apart: "VPS (Bonbil)". Only for places inside the app.
+    public var fullName: String { group.map { "\(name) (\($0))" } ?? name }
+
+    /// The groups in use, in alphabetical order.
+    public static func groups(in subs: [Subscription]) -> [String] {
+        Set(subs.compactMap(\.group)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Cleans up typed text. "bonbil" joins an existing "Bonbil" instead of starting a second group.
+    public static func group(from text: String, existing: [String]) -> String? {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(30).trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return nil }
+        return existing.first { $0.caseInsensitiveCompare(name) == .orderedSame } ?? name
+    }
 
     public var link: URL? { payURL.flatMap(Self.normalizedURL) }
 

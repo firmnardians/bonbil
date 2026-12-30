@@ -18,6 +18,14 @@ public enum Spending {
         public var amount: Decimal { subscription.amount * Decimal(days.count) }
     }
 
+    /// Subscriptions that belong together. The name is empty for those without a group.
+    public struct Group: Identifiable, Equatable, Sendable {
+        public let name: String?
+        public let subscriptions: [Subscription]
+        public var id: String? { name }
+        public func average(per period: Period) -> Decimal { subscriptions.reduce(0) { $0 + $1.average(per: period) } }
+    }
+
     /// The currencies in use, in the order of `Money.total`.
     public static func currencies(_ subs: [Subscription]) -> [Currency] {
         Currency.allCases.filter { currency in subs.contains { $0.currency == currency } }
@@ -36,6 +44,17 @@ public enum Spending {
             let a = $0.average(per: .year), b = $1.average(per: .year)
             return a == b ? ($0.name, $0.id.uuidString) < ($1.name, $1.id.uuidString) : a > b
         }
+    }
+
+    /// What each group costs, the largest first. Subscriptions without a group come last.
+    public static func groups(_ subs: [Subscription], in currency: Currency) -> [Group] {
+        Dictionary(grouping: subs.filter { $0.currency == currency }, by: \.group)
+            .map { Group(name: $0.key, subscriptions: $0.value) }
+            .sorted {
+                guard let a = $0.name, let b = $1.name else { return $0.name != nil }
+                let x = $0.average(per: .year), y = $1.average(per: .year)
+                return x == y ? a < b : x > y
+            }
     }
 
     /// The bills of the coming months. The current month is left out, because its paid bills are no longer known.

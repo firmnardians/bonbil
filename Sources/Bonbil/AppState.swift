@@ -14,11 +14,15 @@ final class AppState: ObservableObject {
     struct Editing: Identifiable {
         let id = UUID()
         let subscription: Subscription?
+        /// Filled in for a new subscription.
+        var group: String?
     }
 
     @Published var phase: Phase
     @Published var page: Page = .home
     @Published var editing: Editing?
+    /// The only group listed on the Subscriptions page, or all of them.
+    @Published var group: String?
     /// The version whose changes are shown after an update.
     @Published var news: String?
 

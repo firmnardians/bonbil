@@ -146,6 +146,17 @@ struct Chip: View {
     }
 }
 
+/// The group of a subscription, next to its name.
+struct GroupTag: View {
+    let name: String
+
+    var body: some View {
+        Text(name).font(.bonbil(10.5, .semibold)).lineLimit(1).foregroundStyle(.secondary)
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+    }
+}
+
 /// Layout that wraps to the next line when items do not fit, so it works in every language.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 7

@@ -156,6 +156,18 @@ public extension Language {
     var fewer: String { self("Fewer", "Kurangi", "줄이기", "减少", "減らす") }
     var greater: String { self("More", "Tambah", "늘리기", "增加", "増やす") }
     var payLink: String { self("Payment page", "Halaman pembayaran", "결제 페이지", "付款页面", "支払いページ") }
+    var group: String { self("Group", "Grup", "그룹", "分组", "グループ") }
+    var groupHint: String { self("e.g. My project", "mis. Proyek saya", "예: 내 프로젝트", "例如 我的项目", "例：自分のプロジェクト") }
+    var groupHelp: String {
+        self("Only shown inside Bonbil. The menu bar and reminders show just the name.",
+             "Hanya terlihat di dalam Bonbil. Menu bar dan pengingat hanya menampilkan namanya.",
+             "Bonbil 안에서만 보여요. 메뉴 막대와 알림에는 이름만 표시돼요.",
+             "仅在 Bonbil 内显示。菜单栏和提醒只显示名称。",
+             "Bonbilの中だけに表示されます。メニューバーと通知には名前だけが出ます。")
+    }
+    var allGroups: String { self("All", "Semua", "전체", "全部", "すべて") }
+    var perGroup: String { self("Per group", "Per grup", "그룹별", "按分组", "グループ別") }
+    var noGroup: String { self("No group", "Tanpa grup", "그룹 없음", "未分组", "グループなし") }
     var optional: String { self("optional", "opsional", "선택 사항", "可选", "任意") }
     var linkHint: String { self("Paste the billing page link", "Tempel link halaman tagihan", "결제 페이지 링크 붙여넣기", "粘贴账单页面链接", "請求ページのリンクを貼り付け") }
     var linkError: String { self("Enter a web address, for example https://www.example.com", "Link harus alamat web, misalnya https://www.example.com", "웹 주소를 입력하세요. 예: https://www.example.com", "请输入网址，例如 https://www.example.com", "Webアドレスを入力してください。例：https://www.example.com") }
@@ -269,6 +281,22 @@ public extension Language {
                                 "구독이 창 크기에 맞는 카드로 표시돼요.",
                                 "订阅现在以卡片显示，适应任何窗口大小。",
                                 "サブスクが、ウインドウの大きさに合わせたカードで表示されます。")),
+        ]
+        case "1.4.0": [
+            Change(icon: "folder.fill",
+                   title: self("Groups, if you need them", "Grup, kalau kamu perlu", "필요할 때 쓰는 그룹", "按需使用的分组", "必要なときのグループ"),
+                   detail: self("Put the subscriptions of one project in a group, list them together and see what they cost.",
+                                "Masukkan langganan satu proyek ke dalam grup, lihat bersama, dan ketahui total biayanya.",
+                                "한 프로젝트의 구독을 그룹으로 묶어 함께 보고 비용도 확인해요.",
+                                "把同一项目的订阅放进一个分组，一起查看并了解费用。",
+                                "同じプロジェクトのサブスクをグループにまとめて、一覧と費用を確認できます。")),
+            Change(icon: "eye.slash.fill",
+                   title: self("Groups stay private", "Grup tetap pribadi", "그룹은 나만 볼 수 있어요", "分组只有你能看到", "グループは自分だけに"),
+                   detail: self("The menu bar and reminders show just the name, never the group.",
+                                "Menu bar dan pengingat hanya menampilkan namanya, tanpa nama grup.",
+                                "메뉴 막대와 알림에는 이름만 나오고 그룹은 표시되지 않아요.",
+                                "菜单栏和提醒只显示名称，不会显示分组。",
+                                "メニューバーと通知には名前だけが表示され、グループは表示されません。")),
         ]
         default: []
         }

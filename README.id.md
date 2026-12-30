@@ -62,6 +62,7 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 - **Bayar sekali klik.** Simpan halaman pembayaran langganan, lalu buka dari daftar atau dari notifikasi.
 - **Kalender tagihan.** Lihat tanggal jatuh tempo tiap tagihan dan total untuk sebulan.
 - **Tahu pengeluaranmu.** Lihat rata-rata per bulan atau per tahun, langganan termahal, dan tagihan 6 bulan ke depan.
+- **Grup, kalau kamu perlu.** Satukan langganan dari proyek yang sama. Menu bar dan pengingat tidak pernah menampilkan nama grupnya.
 - **Tandai sudah dibayar.** Bonbil memindahkan tagihan ke jatuh tempo berikutnya. Salah klik? Urungkan saja.
 - **Siklus apa pun.** Bulanan, tiap 3 bulan, tahunan, atau jumlah hari, minggu, bulan, atau tahun pilihanmu.
 - **Lima mata uang.** USD, IDR, KRW, CNY, dan JPY. Totalnya dipisah dan tidak pernah dikonversi.

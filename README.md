@@ -62,6 +62,7 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 - **Pay in one click.** Save the payment page of a subscription and open it from the list or the notification.
 - **A calendar of your bills.** See which day each bill is due and how much the whole month costs.
 - **Know what you spend.** See your average per month or year, the most expensive subscriptions and the next 6 months.
+- **Groups, if you need them.** Put the subscriptions of one project together. The menu bar and reminders never show the group.
 - **Mark as paid.** Bonbil moves the bill to its next due date. Clicked by accident? Undo it.
 - **Any billing cycle.** Monthly, every 3 months, yearly, or your own number of days, weeks, months or years.
 - **Five currencies.** USD, IDR, KRW, CNY and JPY. Totals are kept apart and never converted.

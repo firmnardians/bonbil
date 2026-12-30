@@ -62,6 +62,9 @@ struct SpendingView: View {
                         // Side by side in a wide window.
                         CardGrid(minimum: 440, spacing: 14) {
                             ranking(currency).enter(.rise, 2)
+                            if store.subscriptions.contains(where: { $0.currency == currency && $0.group != nil }) {
+                                groups(currency).enter(.rise, 3)
+                            }
                             months(currency).enter(.rise, 3)
                         }
                     }
@@ -120,7 +123,10 @@ struct SpendingView: View {
                     HStack(spacing: 11) {
                         Avatar(name: sub.name, size: 32)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(sub.name).font(.bonbil(13.5, .semibold)).lineLimit(1)
+                            HStack(spacing: 5) {
+                                Text(sub.name).font(.bonbil(13.5, .semibold)).lineLimit(1)
+                                if let group = sub.group { GroupTag(name: group) }
+                            }
                             Text(Wording.price(sub, lang)).font(.bonbil(11)).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .frame(width: 150, alignment: .leading)
@@ -138,6 +144,38 @@ struct SpendingView: View {
         .card(padding: 16, radius: 20)
     }
 
+    // MARK: Groups
+
+    /// Shown only to people who use groups. A click lists the subscriptions of that group.
+    private func groups(_ currency: SubscriptionCore.Currency) -> some View {
+        let all = Spending.groups(store.subscriptions, in: currency)
+        let top = all.map { $0.average(per: .year) }.max() ?? 0
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(lang.perGroup).font(.bonbil(14, .bold)).frame(height: 24)
+            ForEach(all) { group in
+                Button { state.group = group.name; state.page = .subscriptions } label: {
+                    HStack(spacing: 11) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(group.name ?? lang.noGroup).font(.bonbil(13.5, .semibold)).lineLimit(1)
+                                .foregroundStyle(group.name == nil ? .secondary : .primary)
+                            Text(lang.subscriptionCount(group.subscriptions.count)).font(.bonbil(11)).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        .frame(width: 150, alignment: .leading)
+                        ShareBar(share: share(group.average(per: .year), of: top))
+                        Text(Money.rounded(group.average(per: period), currency)).font(.bonbil(13.5, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                            .contentTransition(.numericText())
+                            .frame(width: 104, alignment: .trailing)
+                    }
+                    .contentShape(Rectangle())
+                }
+                // Not disabled, because that would fade the numbers too.
+                .buttonStyle(.plain).allowsHitTesting(group.name != nil)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 16, radius: 20)
+    }
+
     // MARK: Coming months
 
     private func months(_ currency: SubscriptionCore.Currency) -> some View {
@@ -149,7 +187,7 @@ struct SpendingView: View {
         return VStack(alignment: .leading, spacing: 3) {
             Text(lang.next6Months).font(.bonbil(14, .bold))
             if let peak {
-                Text(lang.peak(month: Wording.monthName(peak.month, lang), cause: peak.cause.name)).font(.bonbil(12)).foregroundStyle(.secondary)
+                Text(lang.peak(month: Wording.monthName(peak.month, lang), cause: peak.cause.fullName)).font(.bonbil(12)).foregroundStyle(.secondary)
             } else if months.allSatisfy({ $0.amount == top }) {
                 Text(lang.sameEveryMonth).font(.bonbil(12)).foregroundStyle(.secondary)
             }
@@ -202,6 +240,7 @@ struct SpendingView: View {
                     HStack(spacing: 10) {
                         Avatar(name: sub.name, size: 28)
                         Text(sub.name).font(.bonbil(13, .semibold)).lineLimit(1)
+                        if let group = sub.group { GroupTag(name: group) }
                         Text(item.days.count == 1 ? Wording.shortDate(item.days[0], lang) : "\(item.days.count) × \(Money.format(sub.amount, currency))")
                             .font(.bonbil(12)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
                         Spacer(minLength: 0)

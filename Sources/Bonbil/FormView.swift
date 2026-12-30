@@ -4,6 +4,8 @@ import SwiftUI
 struct FormView: View {
     let original: Subscription?
     let today: Day
+    /// Groups already in use, offered as a choice.
+    let groups: [String]
     let save: (Subscription) -> Void
     let delete: (UUID) -> Void
     let cancel: () -> Void
@@ -20,13 +22,15 @@ struct FormView: View {
     @ViewState private var customCycle: Bool
     @ViewState private var due: Day
     @ViewState private var link: String
+    @ViewState private var groupName: String
     @ViewState private var confirmingDelete = false
 
     init(original: Subscription?, template: SubscriptionTemplate? = nil, today: Day, currency: SubscriptionCore.Currency,
-         calendarOpen: Bool = false, save: @escaping (Subscription) -> Void,
+         groups: [String] = [], group: String? = nil, calendarOpen: Bool = false, save: @escaping (Subscription) -> Void,
          delete: @escaping (UUID) -> Void, cancel: @escaping () -> Void) {
         self.original = original
         self.today = today
+        self.groups = groups
         self.save = save
         self.delete = delete
         self.cancel = cancel
@@ -39,12 +43,14 @@ struct FormView: View {
         _customCycle = ViewState(initialValue: !Self.presets.contains(cycle))
         _due = ViewState(initialValue: original?.due ?? today)
         _link = ViewState(initialValue: original?.payURL ?? "")
+        _groupName = ViewState(initialValue: original?.group ?? group ?? "")
     }
 
     private var parsedAmount: Decimal? { Money.parse(amount, currency) }
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedLink: String { link.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var linkIsValid: Bool { trimmedLink.isEmpty || Subscription.normalizedURL(trimmedLink) != nil }
+    private var chosenGroup: String? { Subscription.group(from: groupName, existing: groups) }
     private var isValid: Bool { !trimmedName.isEmpty && parsedAmount != nil && linkIsValid }
 
     var body: some View {
@@ -71,6 +77,18 @@ struct FormView: View {
                     group("\(lang.payLink) (\(lang.optional))") {
                         SoftField(label: lang.payLink, prompt: lang.linkHint, text: $link)
                         if !linkIsValid { hint(lang.linkError, isError: true) }
+                    }
+                    group("\(lang.group) (\(lang.optional))") {
+                        SoftField(label: lang.group, prompt: lang.groupHint, text: $groupName)
+                        if !groups.isEmpty {
+                            FlowLayout {
+                                ForEach(groups, id: \.self) { option in
+                                    let isChosen = chosenGroup == option
+                                    Chip(title: option, selected: isChosen) { groupName = isChosen ? "" : option }
+                                }
+                            }
+                        }
+                        hint(lang.groupHelp)
                     }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 6)
@@ -161,6 +179,7 @@ struct FormView: View {
         sub.amount = parsedAmount
         sub.currency = currency
         sub.payURL = trimmedLink.isEmpty ? nil : trimmedLink
+        sub.group = chosenGroup
         sub.reschedule(due: due, cycle: cycle)
         save(sub)
     }

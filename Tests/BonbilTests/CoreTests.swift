@@ -21,6 +21,68 @@ private func tempDir() -> URL {
     FileManager.default.temporaryDirectory.appendingPathComponent("bonbil-\(UUID().uuidString)")
 }
 
+@MainActor @Suite struct GroupTests {
+    private let today = Day(2026, 12, 29)
+
+    private func vps(_ group: String?, _ amount: Decimal = 100, due: Day = Day(2026, 12, 30)) -> Subscription {
+        var s = sub("VPS", amount, due: due)
+        s.group = group
+        return s
+    }
+
+    /// Other people can see the menu bar and notifications, so a project name must never appear there.
+    @Test func staysInsideTheApp() {
+        for language in Language.allCases {
+            for due in [today, today.adding(1, .day), today.adding(16, .day), today.adding(-2, .day)] {
+                let secret = vps("Gembil", due: due)
+                let columns = StatusColumn.columns(for: [secret], today: today, language)
+                let reminders = Reminder.plan(for: [secret], now: today.date(hour: 1).addingTimeInterval(-40 * 86400), preferences: prefs { $0.language = language })
+                #expect(!reminders.isEmpty && reminders.allSatisfy { $0.title.contains("VPS") })
+                let shown = columns.flatMap { [$0.value, $0.label] } + reminders.flatMap { [$0.title, $0.body, $0.id] }
+                    + [Wording.headline([secret], today: today, language)]
+                #expect(!shown.contains { $0.contains("Gembil") })
+            }
+        }
+        #expect(StatusColumn.columns(for: [vps("Gembil", due: today.adding(16, .day))], today: today, .id).last == .init(value: "16 hari", label: "VPS"))
+    }
+
+    @Test func readsFilesFromBeforeGroups() throws {
+        let old = """
+        [{"id":"6F1B7F2C-0B0E-4B52-9B5E-0C7A3C5B1D11","name":"VPS - Bonbil","amount":12.99,"currency":"USD",
+          "cycle":{"count":1,"unit":"month"},"anchor":"2027-01-14","paidPeriods":0}]
+        """
+        let item = try #require(try SubscriptionStore.decode(Data(old.utf8)).first)
+        #expect(item.group == nil && item.fullName == "VPS - Bonbil")
+        // Without a group, the file looks the same as before.
+        #expect(!String(decoding: try JSONEncoder().encode([item]), as: UTF8.self).contains("group"))
+        let grouped = try JSONEncoder().encode([vps("Bonbil")])
+        #expect(try SubscriptionStore.decode(grouped).first?.group == "Bonbil")
+    }
+
+    @Test func cleansUpTypedNames() {
+        let used = Subscription.groups(in: [vps("Office"), vps("Bonbil"), vps(nil), vps("Bonbil")])
+        #expect(used == ["Bonbil", "Office"])
+        #expect(Subscription.group(from: "  bonbil ", existing: used) == "Bonbil")
+        #expect(Subscription.group(from: "Gembil", existing: used) == "Gembil")
+        #expect(Subscription.group(from: " \n ", existing: used) == nil)
+        #expect(Subscription.group(from: String(repeating: "a", count: 90), existing: [])?.count == 30)
+        #expect(vps("Bonbil").fullName == "VPS (Bonbil)" && vps(nil).fullName == "VPS")
+    }
+
+    @Test func addsUpEachGroup() {
+        let yearly = { var s = sub("Domain", 120, .usd, Cycle(1, .year), due: Day(2027, 3, 1)); s.group = "Bonbil"; return s }()
+        let rupiah = { var s = sub("VPS", 150_000, .idr, due: Day(2027, 1, 1)); s.group = "Bonbil"; return s }()
+        let all = [vps(nil, 900), vps("Bonbil", 10), vps("Office", 50), yearly, rupiah]
+        let groups = Spending.groups(all, in: .usd)
+        #expect(groups.map(\.name) == ["Office", "Bonbil", nil])
+        #expect(groups.map { $0.average(per: .month) } == [50, 20, 900])
+        #expect(groups.map(\.subscriptions.count) == [1, 2, 1])
+        // Nothing is counted twice or lost.
+        #expect(groups.reduce(0) { $0 + $1.average(per: .year) } == Spending.ranking(all, in: .usd).reduce(0) { $0 + $1.average(per: .year) })
+        #expect(Spending.groups(all, in: .idr).map(\.name) == ["Bonbil"])
+    }
+}
+
 @Suite struct ScheduleTests {
     @Test func monthEndReturnsTo31() {
         var s = sub(due: Day(2027, 1, 31))
@@ -359,7 +421,7 @@ private func tempDir() -> URL {
         p.onboardingDone = true
         #expect(p.hasNews(in: "1.2.0") && !p.hasNews(in: "0.0.0"))
         p.seenVersion = "1.2.0"
-        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0"))
+        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0") && p.hasNews(in: "1.4.0"))
     }
 
     /// Settings saved before updates existed must not turn them off.

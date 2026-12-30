@@ -228,7 +228,7 @@ private struct DayTile: View {
     }
 
     private var names: String {
-        bills.map { "\($0.subscription.name) \(Money.format($0.subscription.amount, $0.subscription.currency))" }.joined(separator: ", ")
+        bills.map { "\($0.subscription.fullName) \(Money.format($0.subscription.amount, $0.subscription.currency))" }.joined(separator: ", ")
     }
 
     private func mark(_ text: String, _ scale: CGFloat, filled: Color?) -> some View {
@@ -259,8 +259,11 @@ private struct BillRow: View {
                         Spacer(minLength: 0)
                         Text(Money.format(sub.amount, sub.currency)).font(.bonbil(12.5, .semibold)).lineLimit(1).fixedSize()
                     }
-                    Text(Wording.shortDate(bill.day, lang)).font(.bonbil(11))
-                        .foregroundStyle(bill.day < today ? Color.red : .secondary).lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(Wording.shortDate(bill.day, lang)).font(.bonbil(11))
+                            .foregroundStyle(bill.day < today ? Color.red : .secondary).lineLimit(1).layoutPriority(1)
+                        if let group = sub.group { GroupTag(name: group) }
+                    }
                 }
             }
             .contentShape(Rectangle())

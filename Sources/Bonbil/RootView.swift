@@ -82,6 +82,7 @@ struct MainView: View {
         }
         .sheet(item: $state.editing) { editing in
             FormView(original: editing.subscription, today: store.today, currency: preferences.value.currency,
+                     groups: Subscription.groups(in: store.subscriptions), group: editing.group,
                      save: { store.save($0); state.editing = nil },
                      delete: { store.delete($0); state.editing = nil },
                      cancel: { state.editing = nil })

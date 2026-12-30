@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Optional groups, such as a project: list one group at a time, and see what each group costs on the Spending page
+- A group is shown only inside Bonbil. The menu bar and reminders show just the name of the subscription, so nobody else sees what it is for
+
 ## 1.3.0
 
 - New Spending page: the average per month or year, the most expensive subscriptions, and the bills of the next 6 months. Click a month to see what is in it

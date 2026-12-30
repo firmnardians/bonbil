@@ -34,7 +34,7 @@ struct PopoverView: View {
             switch page {
             case .list: list
             case .form(let sub):
-                FormView(original: sub, today: store.today, currency: preferences.value.currency,
+                FormView(original: sub, today: store.today, currency: preferences.value.currency, groups: Subscription.groups(in: store.subscriptions),
                          save: { store.save($0); page = .list },
                          delete: { store.delete($0); page = .list },
                          cancel: { page = .list })

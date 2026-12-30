@@ -37,7 +37,7 @@ struct HomeView: View {
                     }
                     .enter(.rise, 2)
                     if due.isEmpty && week.isEmpty, let next = store.sorted.first {
-                        Text(lang.upNext(next.name, Wording.date(next.due, lang))).font(.bonbil(14)).foregroundStyle(.secondary)
+                        Text(lang.upNext(next.fullName, Wording.date(next.due, lang))).font(.bonbil(14)).foregroundStyle(.secondary)
                             .enter(.rise, 3)
                     }
                     CardGrid {
@@ -83,7 +83,12 @@ struct SubscriptionsView: View {
 
     var body: some View {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = { (sub: Subscription) in needle.isEmpty || sub.name.localizedCaseInsensitiveContains(needle) }
+        let groups = Subscription.groups(in: store.subscriptions)
+        // The chosen group can disappear with its last subscription.
+        let group = groups.first { $0 == state.group }
+        let matches = { (sub: Subscription) in
+            (group == nil || sub.group == group) && (needle.isEmpty || sub.fullName.localizedCaseInsensitiveContains(needle))
+        }
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Text(lang.subscriptions).font(.bonbil(24, .bold)).lineLimit(1)
@@ -91,10 +96,20 @@ struct SubscriptionsView: View {
                 if !store.subscriptions.isEmpty {
                     SoftField(label: lang.search, prompt: lang.search, text: $query).frame(width: 170)
                 }
-                Button { state.editing = .init(subscription: nil) } label: { Label(lang.add, systemImage: "plus") }
+                Button { state.editing = .init(subscription: nil, group: group) } label: { Label(lang.add, systemImage: "plus") }
                     .buttonStyle(.pill(.filled)).keyboardShortcut("n")
             }
             .padding(.horizontal, 22).padding(.top, 24).padding(.bottom, 8)
+            if !groups.isEmpty {
+                FlowLayout {
+                    Chip(title: lang.allGroups, selected: group == nil) { state.group = nil }
+                    ForEach(groups, id: \.self) { option in
+                        Chip(title: option, selected: group == option) { state.group = option }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 22).padding(.top, 4).padding(.bottom, 4)
+            }
             if store.subscriptions.isEmpty {
                 message(.happy, lang.remarkEmpty)
             } else if !store.subscriptions.contains(where: matches) {
