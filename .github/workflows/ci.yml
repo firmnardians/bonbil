@@ -23,5 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift --version
+      - name: Download the packages
+        run: |
+          # The download sometimes breaks off before any test has run. Start clean and try again.
+          for try in 1 2 3; do
+            if swift package resolve; then exit 0; fi
+            echo "Download $try failed"
+            swift package purge-cache || true
+            rm -rf .build
+            sleep $((try * 10))
+          done
+          exit 1
       - run: swift test
       - run: ./scripts/build-app.sh

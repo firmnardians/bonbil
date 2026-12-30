@@ -22,6 +22,17 @@ jobs:
           awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
           printf '\n**New here?** Download `Bonbil.dmg` below and follow the [install steps](https://github.com/%s#install).\n' "$GITHUB_REPOSITORY" >> notes.md
+      - name: Download the packages
+        run: |
+          # The download sometimes breaks off before any test has run. Start clean and try again.
+          for try in 1 2 3; do
+            if swift package resolve; then exit 0; fi
+            echo "Download $try failed"
+            swift package purge-cache || true
+            rm -rf .build
+            sleep $((try * 10))
+          done
+          exit 1
       - run: swift test
       - run: ./scripts/package.sh
       - name: Sign the update
