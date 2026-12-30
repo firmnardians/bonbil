@@ -142,7 +142,8 @@ public struct StatusColumn: Equatable, Sendable {
         var result: [StatusColumn] = []
         let overdue = subs.filter { $0.due < today }.count
         if overdue > 0 { result.append(.init(value: "\(overdue)", label: lang.late)) }
-        result.append(.init(value: "\(subs.filter { $0.due == today }.count)", label: lang.today))
+        let day = text == .tomorrow ? today.adding(1, .day) : today
+        result.append(.init(value: "\(subs.filter { $0.due == day }.count)", label: text == .tomorrow ? lang.tomorrow : lang.today))
         if text == .full,
            let next = subs.filter({ $0.due > today }).min(by: { ($0.due, $0.name) < ($1.due, $1.name) }) {
             let n = today.days(until: next.due)

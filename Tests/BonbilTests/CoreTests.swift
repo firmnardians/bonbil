@@ -284,6 +284,14 @@ private func tempDir() -> URL {
         #expect(StatusColumn.columns(for: all, today: t, text: .today, .en) == [
             .init(value: "1", label: "Late"), .init(value: "2", label: "Today")])
         #expect(StatusColumn.columns(for: all, today: t, text: .none, .en).isEmpty)
+        // Tomorrow takes the place of today. Late bills still show.
+        let soon = all + [sub("C", due: Day(2026, 12, 30)), sub("D", due: Day(2026, 12, 30))]
+        #expect(StatusColumn.columns(for: soon, today: t, text: .tomorrow, .en) == [
+            .init(value: "1", label: "Late"), .init(value: "2", label: "Tomorrow")])
+        #expect(StatusColumn.columns(for: [sub(due: Day(2027, 1, 15))], today: Day(2026, 12, 31), text: .tomorrow, .id) == [
+            .init(value: "0", label: "Besok")])
+        #expect(StatusColumn.columns(for: [sub(due: Day(2027, 1, 1))], today: Day(2026, 12, 31), text: .tomorrow, .en) == [
+            .init(value: "1", label: "Tomorrow")])
     }
 }
 
@@ -421,7 +429,7 @@ private func tempDir() -> URL {
         p.onboardingDone = true
         #expect(p.hasNews(in: "1.2.0") && !p.hasNews(in: "0.0.0"))
         p.seenVersion = "1.2.0"
-        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0") && p.hasNews(in: "1.4.0"))
+        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0") && p.hasNews(in: "1.4.0") && p.hasNews(in: "1.4.1"))
     }
 
     /// Settings saved before updates existed must not turn them off.

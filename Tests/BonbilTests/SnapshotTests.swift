@@ -195,6 +195,13 @@ struct SnapshotTests {
         let bar = NSImageView(image: StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, .id)))
         bar.frame = NSRect(origin: .zero, size: bar.image!.size)
         try await write(bar, "group-menubar", clear: true)
+        for language in Language.allCases {
+            let tomorrow = NSImageView(image: StatusImage.make(StatusColumn.columns(for: store.subscriptions, today: today, text: .tomorrow, language)))
+            tomorrow.frame = NSRect(origin: .zero, size: tomorrow.image!.size)
+            try await write(tomorrow, "tomorrow-menubar-\(language.rawValue)", wait: 0.1)
+            let settings = prefs { $0.language = language; $0.menuBarText = .tomorrow }
+            try await write(root(store, settings, .main, .settings, size: NSSize(width: 760, height: 1240)), "tomorrow-settings-\(language.rawValue)", wait: 0.5, active: true)
+        }
     }
 
     @Test func onboarding() async throws {
@@ -224,7 +231,7 @@ struct SnapshotTests {
         }
         for language in Language.allCases {
             let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
-            let view = NSHostingView(rootView: WhatsNewView(version: "1.4.0", close: {}).bonbilStyle(p.value))
+            let view = NSHostingView(rootView: WhatsNewView(version: "1.4.1", close: {}).bonbilStyle(p.value))
             view.frame = NSRect(origin: .zero, size: view.fittingSize)
             try await write(view, "news-\(language.rawValue)", dark: language == .ko, active: true)
         }

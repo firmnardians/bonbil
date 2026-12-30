@@ -235,6 +235,7 @@ public extension Language {
     var menuBarText: String { self("Text", "Isi teks", "표시 내용", "显示内容", "表示内容") }
     var textFull: String { self("Today and next", "Hari ini dan berikutnya", "오늘과 다음 결제", "今天和下一笔", "今日と次の支払い") }
     var textToday: String { self("Today only", "Hari ini saja", "오늘만", "仅今天", "今日のみ") }
+    var textTomorrow: String { self("Tomorrow only", "Besok saja", "내일만", "仅明天", "明日のみ") }
     var textNone: String { self("Just Bonbil", "Bonbil saja", "Bonbil만", "仅 Bonbil", "Bonbilだけ") }
     var openAtLogin: String { self("Open at login", "Buka saat login", "로그인 시 열기", "登录时打开", "ログイン時に開く") }
     var loginBlocked: String { self("Remove the old Bonbil first", "Hapus Bonbil yang lama dulu", "이전 Bonbil을 먼저 삭제하세요", "请先移除旧的 Bonbil", "先に古いBonbilを削除してください") }
@@ -297,6 +298,15 @@ public extension Language {
                                 "메뉴 막대와 알림에는 이름만 나오고 그룹은 표시되지 않아요.",
                                 "菜单栏和提醒只显示名称，不会显示分组。",
                                 "メニューバーと通知には名前だけが表示され、グループは表示されません。")),
+        ]
+        case "1.4.1": [
+            Change(icon: "sunrise.fill",
+                   title: self("See tomorrow in the menu bar", "Lihat besok di menu bar", "메뉴 막대에서 내일 확인", "在菜单栏查看明天", "メニューバーで明日を確認"),
+                   detail: self("Choose Tomorrow only in Settings to see how many bills are due the next day.",
+                                "Pilih Besok saja di Pengaturan untuk melihat jumlah tagihan keesokan harinya.",
+                                "설정에서 ‘내일만’을 선택하면 다음 날 결제 건수가 보여요.",
+                                "在设置中选择“仅明天”，即可看到第二天有几笔账单。",
+                                "設定で「明日のみ」を選ぶと、翌日の支払い件数が表示されます。")),
         ]
         default: []
         }

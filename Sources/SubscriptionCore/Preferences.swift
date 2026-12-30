@@ -17,7 +17,7 @@ public struct Preferences: Codable, Equatable, Sendable {
             self = color
         }
     }
-    public enum MenuBarText: String, Codable, CaseIterable, Sendable { case full, today, none }
+    public enum MenuBarText: String, Codable, CaseIterable, Sendable { case full, today, tomorrow, none }
 
     public static let offsetChoices = [14, 7, 3, 1, 0]
 

@@ -121,6 +121,7 @@ struct SettingsView: View {
                     Picker(lang.menuBarText, selection: $preferences.value.menuBarText) {
                         Text(lang.textFull).tag(Preferences.MenuBarText.full)
                         Text(lang.textToday).tag(Preferences.MenuBarText.today)
+                        Text(lang.textTomorrow).tag(Preferences.MenuBarText.tomorrow)
                         Text(lang.textNone).tag(Preferences.MenuBarText.none)
                     }
                     .labelsHidden().fixedSize()

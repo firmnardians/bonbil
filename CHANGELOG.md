@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- New menu bar text, Tomorrow only: how many bills are due tomorrow. Choose it in Settings, under Menu bar
+
 ## 1.4.0
 
 - Optional groups, such as a project: list one group at a time, and see what each group costs on the Spending page
