@@ -37,4 +37,4 @@ jobs:
       - run: swift test
       # The same package as in a release, so a release does not fail on something the tests never tried.
       - run: ./scripts/package.sh
-      - run: lipo build/Bonbil.app/Contents/MacOS/Bonbil -verify_arch arm64 x86_64
+      - run: lipo -archs build/Bonbil.app/Contents/MacOS/Bonbil | grep arm64 | grep x86_64
