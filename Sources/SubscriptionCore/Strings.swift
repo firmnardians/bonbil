@@ -308,6 +308,15 @@ public extension Language {
                                 "在设置中选择“仅明天”，即可看到第二天有几笔账单。",
                                 "設定で「明日のみ」を選ぶと、翌日の支払い件数が表示されます。")),
         ]
+        case "1.4.2": [
+            Change(icon: "bell.badge.fill",
+                   title: self("No more outdated reminders", "Tidak ada lagi pengingat usang", "지난 알림이 더는 오지 않아요", "不再收到过时的提醒", "古いリマインダーが届かなくなりました"),
+                   detail: self("From now on, reminders of deleted or changed subscriptions no longer return after an update. A few old ones may still appear until their date has passed.",
+                                "Mulai sekarang, pengingat langganan yang dihapus atau diubah tidak muncul lagi setelah pembaruan. Beberapa pengingat lama mungkin masih muncul sampai tanggalnya lewat.",
+                                "이제 업데이트 후에도 삭제하거나 변경한 구독의 알림이 다시 나타나지 않아요. 예전 알림 몇 개는 날짜가 지날 때까지 나타날 수 있어요.",
+                                "从现在起，更新后不会再出现已删除或已更改订阅的提醒。少数旧提醒可能会在日期过去之前继续出现。",
+                                "今後は、削除または変更したサブスクのリマインダーがアップデート後に再び届くことはありません。以前のものは、日付が過ぎるまで届くことがあります。")),
+        ]
         default: []
         }
     }

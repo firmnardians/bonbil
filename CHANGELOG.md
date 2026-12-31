@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+
+- Fixed: after an update, reminders set by the version before could still appear, even for subscriptions that were deleted or changed
+- Reminders left behind by version 1.4.1 or older cannot be removed. They stop by themselves once their date has passed
+
 ## 1.4.1
 
 - New menu bar text, Tomorrow only: how many bills are due tomorrow. Choose it in Settings, under Menu bar

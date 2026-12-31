@@ -43,6 +43,11 @@ sparkle="$app/Contents/Frameworks/Sparkle.framework"
 ditto "$(dirname "${binaries[0]}")/Sparkle.framework" "$sparkle"
 rm -rf "$sparkle"/{XPCServices,Headers,PrivateHeaders,Modules} "$sparkle"/Versions/B/{XPCServices,Headers,PrivateHeaders,Modules}
 # Sign from the inside out.
-for part in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle" "$app"; do codesign --force --sign - "$part"; done
+for part in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle"; do codesign --force --sign - "$part"; done
+# Without a paid certificate, macOS recognizes an app by the fingerprint of one exact build. Every update then counts as
+# another app, which can no longer remove the reminders of the version before. So let macOS recognize it by its identifier.
+identity="identifier \"$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")\""
+codesign --force --sign - --requirements "=designated => $identity" "$app"
 codesign --verify --deep --strict "$app"
+codesign --display --requirements - "$app" 2>&1 | grep -qxF "designated => $identity" || { echo "The app has no lasting identity" >&2; exit 1; }
 echo "Done: $app"
