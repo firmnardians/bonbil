@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Mac版をダウンロード" width="260"></a>
+  <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Mac版をダウンロード" width="260"></a>
   <br><a href="https://bonbil.vercel.app/ja"><strong>BonbilのWebサイトを見る</strong></a>
 </p>
 
@@ -33,11 +33,11 @@
 <p align="center">
   <a href="#install">インストール</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/releases">すべてのリリース</a>
+  <a href="https://github.com/molabi-lab/bonbil/releases">すべてのリリース</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">変更履歴</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/issues">バグを報告</a>
+  <a href="https://github.com/molabi-lab/bonbil/issues">バグを報告</a>
 </p>
 
 ![Bonbilのウインドウとメニューバーのパネル。今日の支払いが1件、今週の支払いが2件表示されている](docs/images/hero.png)
@@ -96,7 +96,7 @@ Bonbilは、メニューバーに住む小さなレシートです。顔を見�
 
 ## インストール
 
-1. [Bonbil.dmgをダウンロード](https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg)します。
+1. [Bonbil.dmgをダウンロード](https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg)します。
 2. ファイルを開き、Bonbilを**アプリケーション**（Applications）フォルダにドラッグします。
 3. アプリケーションフォルダからBonbilを開きます。
 
@@ -110,7 +110,7 @@ Appleが確認するのは有料の開発者アカウントで配布されたア
 2. **システム設定 → プライバシーとセキュリティ**を開き、Bonbilについてのメッセージまでスクロールします。
 3. **このまま開く**をクリックして確認します。
 
-この操作が必要なのは自分でダウンロードしたバージョンだけで、Bonbilがインストールするアップデートには必要ありません。Bonbilは必ずこのページからダウンロードしてください。ファイルを確認するには、SHA-256を[リリースページ](https://github.com/firmnardians/bonbil/releases/latest)の`Bonbil.dmg.sha256`と比べます。
+この操作が必要なのは自分でダウンロードしたバージョンだけで、Bonbilがインストールするアップデートには必要ありません。Bonbilは必ずこのページからダウンロードしてください。ファイルを確認するには、SHA-256を[リリースページ](https://github.com/molabi-lab/bonbil/releases/latest)の`Bonbil.dmg.sha256`と比べます。
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -168,7 +168,7 @@ Bonbilにはアカウント、サーバー、広告、トラッキングがあ�
 macOS 14以降と、Swift 6を含むAppleのCommand Line Toolsが必要です。Xcodeやほかのライブラリは不要です。
 
 ```bash
-git clone https://github.com/firmnardians/bonbil.git
+git clone https://github.com/molabi-lab/bonbil.git
 cd bonbil
 ./scripts/build-app.sh
 open build/Bonbil.app
@@ -196,7 +196,7 @@ Bonbilが役に立ったら、スターを付けていただけるとうれし�
 
 ## ライセンス
 
-コードは[PolyForm Noncommercialライセンス1.0.0](LICENSE)で公開しています。個人利用などの非商用目的であれば、使用、変更、共有ができます。販売などの商用利用には事前の許可が必要です。[Issue](https://github.com/firmnardians/bonbil/issues)でお問い合わせください。1.2.0以前のバージョンには、引き続きMITライセンスが適用されます。
+コードは[PolyForm Noncommercialライセンス1.0.0](LICENSE)で公開しています。個人利用などの非商用目的であれば、使用、変更、共有ができます。販売などの商用利用には事前の許可が必要です。[Issue](https://github.com/molabi-lab/bonbil/issues)でお問い合わせください。1.2.0以前のバージョンには、引き続きMITライセンスが適用されます。
 
 アップデートのインストールには[Sparkle](https://sparkle-project.org)を使用しており、[別のライセンス](THIRD-PARTY-LICENSES.txt)が適用されます。
 

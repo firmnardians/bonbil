@@ -20,7 +20,7 @@
 	<key>NSHighResolutionCapable</key><true/>
 	<!-- Updates. The private half of this key is explained under "Releasing" in CONTRIBUTING.md. -->
 	<key>SUPublicEDKey</key><string>SJfKl8WH+AkzQJvqoCcDxH4yl8MsdFpn4FZSUUma5hs=</string>
-	<key>SUFeedURL</key><string>https://github.com/firmnardians/bonbil/releases/latest/download/appcast.xml</string>
+	<key>SUFeedURL</key><string>https://github.com/molabi-lab/bonbil/releases/latest/download/appcast.xml</string>
 	<key>SUScheduledCheckInterval</key><integer>86400</integer>
 	<key>SUVerifyUpdateBeforeExtraction</key><true/>
 	<key>SURequireSignedFeed</key><true/>

@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="下载 Mac 版" width="260"></a>
+  <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="下载 Mac 版" width="260"></a>
   <br><a href="https://bonbil.vercel.app/zh"><strong>访问 Bonbil 网站</strong></a>
 </p>
 
@@ -33,11 +33,11 @@
 <p align="center">
   <a href="#install">安装</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/releases">所有版本</a>
+  <a href="https://github.com/molabi-lab/bonbil/releases">所有版本</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">更新日志</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/issues">报告问题</a>
+  <a href="https://github.com/molabi-lab/bonbil/issues">报告问题</a>
 </p>
 
 ![Bonbil 窗口和菜单栏面板，显示今天有 1 笔账单，本周有 2 笔账单](docs/images/hero.png)
@@ -96,7 +96,7 @@ Bonbil 是一张住在菜单栏里的小收据。看一眼它的表情，就知�
 
 ## 安装
 
-1. [下载 Bonbil.dmg](https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg)。
+1. [下载 Bonbil.dmg](https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg)。
 2. 打开文件，将 Bonbil 拖到**应用程序**（Applications）文件夹。
 3. 从应用程序文件夹中打开 Bonbil。
 
@@ -110,7 +110,7 @@ Apple 只检查付费开发者账号发布的应用，而 Bonbil 目前还没有
 2. 打开**系统设置 → 隐私与安全**（部分版本显示为“隐私与安全性”），向下滚动到有关 Bonbil 的提示。
 3. 点按**仍要打开**并确认。
 
-只有自己下载的版本才需要这样操作，由 Bonbil 安装的更新则不需要。请只从本页面下载 Bonbil。如需校验下载的文件，请将其 SHA-256 与[发布页面](https://github.com/firmnardians/bonbil/releases/latest)中的 `Bonbil.dmg.sha256` 进行对比：
+只有自己下载的版本才需要这样操作，由 Bonbil 安装的更新则不需要。请只从本页面下载 Bonbil。如需校验下载的文件，请将其 SHA-256 与[发布页面](https://github.com/molabi-lab/bonbil/releases/latest)中的 `Bonbil.dmg.sha256` 进行对比：
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -168,7 +168,7 @@ Bonbil 没有账号、服务器、广告或跟踪，它只会连接 GitHub，用
 需要 macOS 14 或更高版本，以及包含 Swift 6 的 Apple Command Line Tools。不需要 Xcode，也没有其他依赖。
 
 ```bash
-git clone https://github.com/firmnardians/bonbil.git
+git clone https://github.com/molabi-lab/bonbil.git
 cd bonbil
 ./scripts/build-app.sh
 open build/Bonbil.app
@@ -196,7 +196,7 @@ open build/Bonbil.app
 
 ## 许可证
 
-代码以 [PolyForm Noncommercial 许可证 1.0.0](LICENSE) 发布。你可以出于非商业目的（例如个人使用）使用、修改和分享代码。出售或其他商业用途需要事先获得许可，请[提交 issue](https://github.com/firmnardians/bonbil/issues) 咨询。1.2.0 及更早版本仍适用 MIT 许可证。
+代码以 [PolyForm Noncommercial 许可证 1.0.0](LICENSE) 发布。你可以出于非商业目的（例如个人使用）使用、修改和分享代码。出售或其他商业用途需要事先获得许可，请[提交 issue](https://github.com/molabi-lab/bonbil/issues) 咨询。1.2.0 及更早版本仍适用 MIT 许可证。
 
 更新由 [Sparkle](https://sparkle-project.org) 安装，它有[自己的许可证](THIRD-PARTY-LICENSES.txt)。
 

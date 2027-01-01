@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Unduh untuk Mac" width="260"></a>
+  <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Unduh untuk Mac" width="260"></a>
   <br><a href="https://bonbil.vercel.app/id"><strong>Kunjungi situs Bonbil</strong></a>
 </p>
 
@@ -33,11 +33,11 @@
 <p align="center">
   <a href="#install">Pasang</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/releases">Semua rilis</a>
+  <a href="https://github.com/molabi-lab/bonbil/releases">Semua rilis</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Riwayat perubahan</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/issues">Laporkan bug</a>
+  <a href="https://github.com/molabi-lab/bonbil/issues">Laporkan bug</a>
 </p>
 
 ![Jendela Bonbil dan panel menu bar-nya, dengan satu tagihan hari ini dan dua tagihan minggu ini](docs/images/hero.png)
@@ -96,7 +96,7 @@ Bonbil adalah struk kecil yang tinggal di menu bar. Dari wajahnya, kamu langsung
 
 ## Pasang
 
-1. [Unduh Bonbil.dmg](https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg).
+1. [Unduh Bonbil.dmg](https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg).
 2. Buka filenya, lalu seret Bonbil ke folder **Aplikasi** (Applications).
 3. Buka Bonbil dari folder Aplikasi.
 
@@ -110,7 +110,7 @@ Apple hanya memeriksa aplikasi dari akun pengembang berbayar, dan Bonbil belum m
 2. Buka **Pengaturan Sistem → Privasi & Keamanan**, lalu gulir ke pesan tentang Bonbil.
 3. Klik **Tetap Buka** dan konfirmasi.
 
-Ini hanya perlu untuk versi yang kamu unduh sendiri, bukan untuk pembaruan yang dipasang Bonbil. Unduh Bonbil hanya dari halaman ini. Untuk memeriksa unduhanmu, cocokkan SHA-256-nya dengan file `Bonbil.dmg.sha256` di [halaman rilis](https://github.com/firmnardians/bonbil/releases/latest):
+Ini hanya perlu untuk versi yang kamu unduh sendiri, bukan untuk pembaruan yang dipasang Bonbil. Unduh Bonbil hanya dari halaman ini. Untuk memeriksa unduhanmu, cocokkan SHA-256-nya dengan file `Bonbil.dmg.sha256` di [halaman rilis](https://github.com/molabi-lab/bonbil/releases/latest):
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -168,7 +168,7 @@ Tidak. Pengaturan itu hanya berlaku untuk langganan baru. Harga yang sudah dicat
 Perlu macOS 14 atau lebih baru dan Command Line Tools dari Apple dengan Swift 6. Tidak perlu Xcode atau pustaka lain.
 
 ```bash
-git clone https://github.com/firmnardians/bonbil.git
+git clone https://github.com/molabi-lab/bonbil.git
 cd bonbil
 ./scripts/build-app.sh
 open build/Bonbil.app
@@ -196,7 +196,7 @@ Kalau Bonbil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan o
 
 ## Lisensi
 
-Kodenya tersedia dengan [Lisensi PolyForm Noncommercial 1.0.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya untuk tujuan nonkomersial, misalnya pemakaian pribadi. Menjualnya atau pemakaian komersial lain perlu izin dulu: [buat issue](https://github.com/firmnardians/bonbil/issues) untuk bertanya. Versi 1.2.0 dan sebelumnya tetap memakai Lisensi MIT.
+Kodenya tersedia dengan [Lisensi PolyForm Noncommercial 1.0.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya untuk tujuan nonkomersial, misalnya pemakaian pribadi. Menjualnya atau pemakaian komersial lain perlu izin dulu: [buat issue](https://github.com/molabi-lab/bonbil/issues) untuk bertanya. Versi 1.2.0 dan sebelumnya tetap memakai Lisensi MIT.
 
 Pembaruan dipasang oleh [Sparkle](https://sparkle-project.org), yang punya [lisensinya sendiri](THIRD-PARTY-LICENSES.txt).
 

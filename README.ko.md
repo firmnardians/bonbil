@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Mac용 다운로드" width="260"></a>
+  <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Mac용 다운로드" width="260"></a>
   <br><a href="https://bonbil.vercel.app/ko"><strong>Bonbil 웹사이트 보기</strong></a>
 </p>
 
@@ -33,11 +33,11 @@
 <p align="center">
   <a href="#install">설치</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/releases">모든 릴리스</a>
+  <a href="https://github.com/molabi-lab/bonbil/releases">모든 릴리스</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">변경 내역</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/issues">버그 신고</a>
+  <a href="https://github.com/molabi-lab/bonbil/issues">버그 신고</a>
 </p>
 
 ![Bonbil 창과 메뉴 막대 패널. 오늘 결제 1건과 이번 주 결제 2건이 보인다](docs/images/hero.png)
@@ -96,7 +96,7 @@ Bonbil은 메뉴 막대에 사는 작은 영수증이에요. 표정만 봐도 �
 
 ## 설치
 
-1. [Bonbil.dmg를 다운로드](https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg)하세요.
+1. [Bonbil.dmg를 다운로드](https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg)하세요.
 2. 파일을 열고 Bonbil을 **응용 프로그램**(Applications) 폴더로 드래그하세요.
 3. 응용 프로그램 폴더에서 Bonbil을 여세요.
 
@@ -110,7 +110,7 @@ Apple은 유료 개발자 계정으로 배포된 앱만 확인하는데, Bonbil�
 2. **시스템 설정 → 개인정보 보호 및 보안**을 열고 Bonbil 관련 메시지까지 스크롤하세요.
 3. **그래도 열기**를 클릭하고 확인하세요.
 
-직접 다운로드한 버전에만 필요하고, Bonbil이 설치하는 업데이트에는 필요 없어요. Bonbil은 꼭 이 페이지에서만 다운로드하세요. 파일을 확인하려면 SHA-256 값을 [릴리스 페이지](https://github.com/firmnardians/bonbil/releases/latest)의 `Bonbil.dmg.sha256` 파일과 비교하세요.
+직접 다운로드한 버전에만 필요하고, Bonbil이 설치하는 업데이트에는 필요 없어요. Bonbil은 꼭 이 페이지에서만 다운로드하세요. 파일을 확인하려면 SHA-256 값을 [릴리스 페이지](https://github.com/molabi-lab/bonbil/releases/latest)의 `Bonbil.dmg.sha256` 파일과 비교하세요.
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -168,7 +168,7 @@ Bonbil에는 계정, 서버, 광고, 추적이 없어요. 새 버전을 확인�
 macOS 14 이상과 Swift 6이 포함된 Apple Command Line Tools가 필요해요. Xcode나 다른 라이브러리는 필요 없어요.
 
 ```bash
-git clone https://github.com/firmnardians/bonbil.git
+git clone https://github.com/molabi-lab/bonbil.git
 cd bonbil
 ./scripts/build-app.sh
 open build/Bonbil.app
@@ -196,7 +196,7 @@ Bonbil이 도움이 되었다면 스타를 눌러 주세요. 다른 사람들이
 
 ## 라이선스
 
-코드는 [PolyForm Noncommercial 라이선스 1.0.0](LICENSE)으로 공개되어 있어요. 개인적인 사용처럼 비상업적인 목적이라면 사용하고, 수정하고, 공유할 수 있어요. 판매를 비롯한 상업적 이용은 먼저 허락이 필요하니 [이슈를 열어](https://github.com/firmnardians/bonbil/issues) 문의해 주세요. 1.2.0 및 이전 버전에는 MIT 라이선스가 계속 적용돼요.
+코드는 [PolyForm Noncommercial 라이선스 1.0.0](LICENSE)으로 공개되어 있어요. 개인적인 사용처럼 비상업적인 목적이라면 사용하고, 수정하고, 공유할 수 있어요. 판매를 비롯한 상업적 이용은 먼저 허락이 필요하니 [이슈를 열어](https://github.com/molabi-lab/bonbil/issues) 문의해 주세요. 1.2.0 및 이전 버전에는 MIT 라이선스가 계속 적용돼요.
 
 업데이트 설치에는 [Sparkle](https://sparkle-project.org)을 사용하며, [별도의 라이선스](THIRD-PARTY-LICENSES.txt)가 적용돼요.
 

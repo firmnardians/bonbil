@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
+  <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
   <br><a href="https://bonbil.vercel.app"><strong>Visit the Bonbil website</strong></a>
 </p>
 
@@ -33,11 +33,11 @@
 <p align="center">
   <a href="#install">Install</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/releases">All releases</a>
+  <a href="https://github.com/molabi-lab/bonbil/releases">All releases</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/bonbil/issues">Report a bug</a>
+  <a href="https://github.com/molabi-lab/bonbil/issues">Report a bug</a>
 </p>
 
 ![The Bonbil window and its menu bar panel, showing one bill due today and two due this week](docs/images/hero.png)
@@ -94,7 +94,7 @@ Bonbil is a little paper receipt that lives in your menu bar. One look at its fa
 
 ## Install
 
-1. [Download Bonbil.dmg](https://github.com/firmnardians/bonbil/releases/latest/download/Bonbil.dmg).
+1. [Download Bonbil.dmg](https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg).
 2. Open it and drag Bonbil to **Applications**.
 3. Open Bonbil from Applications.
 
@@ -106,7 +106,7 @@ Apple only checks apps from paid developer accounts, and Bonbil does not have on
 2. Open **System Settings → Privacy & Security** and scroll down to the message about Bonbil.
 3. Click **Open Anyway** and confirm.
 
-You only need this for a version you download yourself, not for updates that Bonbil installs. Download Bonbil only from this page. To check your download, compare its SHA-256 with the `Bonbil.dmg.sha256` file in the [release](https://github.com/firmnardians/bonbil/releases/latest):
+You only need this for a version you download yourself, not for updates that Bonbil installs. Download Bonbil only from this page. To check your download, compare its SHA-256 with the `Bonbil.dmg.sha256` file in the [release](https://github.com/molabi-lab/bonbil/releases/latest):
 
 ```bash
 shasum -a 256 ~/Downloads/Bonbil.dmg
@@ -162,7 +162,7 @@ No. The setting is only for new subscriptions. Saved prices keep their amount an
 You need macOS 14 or later and Apple's Command Line Tools with Swift 6. Xcode is not required, and there are no other dependencies.
 
 ```bash
-git clone https://github.com/firmnardians/bonbil.git
+git clone https://github.com/molabi-lab/bonbil.git
 cd bonbil
 ./scripts/build-app.sh
 open build/Bonbil.app
@@ -190,7 +190,7 @@ If Bonbil helps you, a star on this repository helps other people find it.
 
 ## License
 
-The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/firmnardians/bonbil/issues) to ask. Versions up to and including 1.2.0 remain available under the MIT License.
+The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/bonbil/issues) to ask. Versions up to and including 1.2.0 remain available under the MIT License.
 
 Updates are installed by [Sparkle](https://sparkle-project.org), which has [its own license](THIRD-PARTY-LICENSES.txt).
 

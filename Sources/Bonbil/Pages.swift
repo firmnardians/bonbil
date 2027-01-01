@@ -133,8 +133,8 @@ struct SubscriptionsView: View {
 /// Put the addresses here. Buttons without an address are hidden.
 enum SupportLinks {
     static let donate: URL? = nil      // e.g. URL(string: "https://example.com/donate")
-    static let repository = URL(string: "https://github.com/firmnardians/bonbil")
-    static let feedback = URL(string: "https://github.com/firmnardians/bonbil/issues")
+    static let repository = URL(string: "https://github.com/molabi-lab/bonbil")
+    static let feedback = URL(string: "https://github.com/molabi-lab/bonbil/issues")
 }
 
 struct SupportView: View {
