@@ -196,10 +196,10 @@ Bonbil이 도움이 되었다면 스타를 눌러 주세요. 다른 사람들이
 
 ## 라이선스
 
-코드는 [PolyForm Noncommercial 라이선스 1.0.0](LICENSE)으로 공개되어 있어요. 개인적인 사용처럼 비상업적인 목적이라면 사용하고, 수정하고, 공유할 수 있어요. 판매를 비롯한 상업적 이용은 먼저 허락이 필요하니 [이슈를 열어](https://github.com/molabi-lab/bonbil/issues) 문의해 주세요. 1.2.0 및 이전 버전에는 MIT 라이선스가 계속 적용돼요.
+Bonbil은 [Molabi Lab](https://github.com/molabi-lab)이 만들고 소유해요. 코드는 [PolyForm Noncommercial 라이선스 1.0.0](LICENSE)으로 공개되어 있어요. 개인적인 사용처럼 비상업적인 목적이라면 사용하고, 수정하고, 공유할 수 있어요. 판매를 비롯한 상업적 이용은 먼저 허락이 필요하니 [이슈를 열어](https://github.com/molabi-lab/bonbil/issues) 문의해 주세요. 1.2.0 및 이전 버전에는 MIT 라이선스가 계속 적용돼요.
 
 업데이트 설치에는 [Sparkle](https://sparkle-project.org)을 사용하며, [별도의 라이선스](THIRD-PARTY-LICENSES.txt)가 적용돼요.
 
-Bonbil의 이름, 마스코트, 앱 아이콘은 이 라이선스에 **포함되지 않으며** 모든 권리는 보호돼요. Bonbil을 빌드하고 실행하거나 이 프로젝트에 참여할 때는 변경하지 않고 사용할 수 있어요. 직접 만든 버전을 배포한다면 다른 이름, 마스코트, 아이콘을 사용해 주세요.
+Bonbil의 이름, 마스코트, 앱 아이콘은 이 라이선스에 **포함되지 않으며** 모든 권리는 Molabi Lab에 있어요. Bonbil을 빌드하고 실행하거나 이 프로젝트에 참여할 때는 변경하지 않고 사용할 수 있어요. 직접 만든 버전을 배포한다면 다른 이름, 마스코트, 아이콘을 사용해 주세요.
 
 이 페이지는 번역본이에요. 내용이 다르면 [영어 README](README.md#license)가 우선해요.

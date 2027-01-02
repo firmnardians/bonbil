@@ -5,6 +5,7 @@
 	<key>CFBundleExecutable</key><string>Bonbil</string>
 	<key>CFBundleIdentifier</key><string>app.bonbil.mac</string>
 	<key>CFBundleName</key><string>Bonbil</string>
+	<key>NSHumanReadableCopyright</key><string>© 2026 Molabi Lab</string>
 	<key>CFBundleDisplayName</key><string>Bonbil</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleLocalizations</key>

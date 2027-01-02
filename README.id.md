@@ -196,10 +196,10 @@ Kalau Bonbil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan o
 
 ## Lisensi
 
-Kodenya tersedia dengan [Lisensi PolyForm Noncommercial 1.0.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya untuk tujuan nonkomersial, misalnya pemakaian pribadi. Menjualnya atau pemakaian komersial lain perlu izin dulu: [buat issue](https://github.com/molabi-lab/bonbil/issues) untuk bertanya. Versi 1.2.0 dan sebelumnya tetap memakai Lisensi MIT.
+Bonbil dibuat dan dimiliki oleh [Molabi Lab](https://github.com/molabi-lab). Kodenya tersedia dengan [Lisensi PolyForm Noncommercial 1.0.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya untuk tujuan nonkomersial, misalnya pemakaian pribadi. Menjualnya atau pemakaian komersial lain perlu izin dulu: [buat issue](https://github.com/molabi-lab/bonbil/issues) untuk bertanya. Versi 1.2.0 dan sebelumnya tetap memakai Lisensi MIT.
 
 Pembaruan dipasang oleh [Sparkle](https://sparkle-project.org), yang punya [lisensinya sendiri](THIRD-PARTY-LICENSES.txt).
 
-Nama, maskot, dan ikon Bonbil **tidak** termasuk dalam lisensi itu, dan semua haknya dilindungi. Kamu boleh memakainya tanpa diubah untuk membuat dan menjalankan Bonbil, atau untuk ikut mengembangkan proyek ini. Kalau menerbitkan versimu sendiri, pakai nama, maskot, dan ikon lain.
+Nama, maskot, dan ikon Bonbil **tidak** termasuk dalam lisensi itu, dan semua haknya milik Molabi Lab. Kamu boleh memakainya tanpa diubah untuk membuat dan menjalankan Bonbil, atau untuk ikut mengembangkan proyek ini. Kalau menerbitkan versimu sendiri, pakai nama, maskot, dan ikon lain.
 
 Halaman ini adalah terjemahan. Kalau ada perbedaan, yang berlaku adalah [README bahasa Inggris](README.md#license).

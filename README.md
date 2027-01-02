@@ -190,10 +190,10 @@ If Bonbil helps you, a star on this repository helps other people find it.
 
 ## License
 
-The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/bonbil/issues) to ask. Versions up to and including 1.2.0 remain available under the MIT License.
+Bonbil is made and owned by [Molabi Lab](https://github.com/molabi-lab). The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/bonbil/issues) to ask. Versions up to and including 1.2.0 remain available under the MIT License.
 
 Updates are installed by [Sparkle](https://sparkle-project.org), which has [its own license](THIRD-PARTY-LICENSES.txt).
 
-The Bonbil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawing in `design/mascot.py` and `design/export.py`.
+The Bonbil name, mascot and app icon are **not** covered by that license. Molabi Lab reserves all rights to them. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawing in `design/mascot.py` and `design/export.py`.
 
 You may use them unchanged to build and run Bonbil or to contribute to this project. If you publish your own version, please give it a different name, mascot and icon.

@@ -196,10 +196,10 @@ open build/Bonbil.app
 
 ## 许可证
 
-代码以 [PolyForm Noncommercial 许可证 1.0.0](LICENSE) 发布。你可以出于非商业目的（例如个人使用）使用、修改和分享代码。出售或其他商业用途需要事先获得许可，请[提交 issue](https://github.com/molabi-lab/bonbil/issues) 咨询。1.2.0 及更早版本仍适用 MIT 许可证。
+Bonbil 由 [Molabi Lab](https://github.com/molabi-lab) 制作并拥有。代码以 [PolyForm Noncommercial 许可证 1.0.0](LICENSE) 发布。你可以出于非商业目的（例如个人使用）使用、修改和分享代码。出售或其他商业用途需要事先获得许可，请[提交 issue](https://github.com/molabi-lab/bonbil/issues) 咨询。1.2.0 及更早版本仍适用 MIT 许可证。
 
 更新由 [Sparkle](https://sparkle-project.org) 安装，它有[自己的许可证](THIRD-PARTY-LICENSES.txt)。
 
-Bonbil 的名称、吉祥物和应用图标**不**在该许可证范围内，保留所有权利。你可以在不修改的前提下，将它们用于构建和运行 Bonbil，或参与本项目。如果要发布自己的版本，请使用不同的名称、吉祥物和图标。
+Bonbil 的名称、吉祥物和应用图标**不**在该许可证范围内，Molabi Lab 保留所有权利。你可以在不修改的前提下，将它们用于构建和运行 Bonbil，或参与本项目。如果要发布自己的版本，请使用不同的名称、吉祥物和图标。
 
 本页面为译文。如有差异，以[英文 README](README.md#license) 为准。
