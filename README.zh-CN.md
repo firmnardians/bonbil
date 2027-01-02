@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://github.com/molabi-lab/bonbil/releases/latest/download/Bonbil.dmg"><img src="docs/images/download.png" alt="下载 Mac 版" width="260"></a>
-  <br><a href="https://bonbil.vercel.app/zh"><strong>访问 Bonbil 网站</strong></a>
+  <br><a href="https://molabi-lab.pages.dev/apps/bonbil/"><strong>访问 Bonbil 网站</strong></a>（英文）
 </p>
 
 <p align="center">
