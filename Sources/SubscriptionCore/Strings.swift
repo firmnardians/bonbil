@@ -317,6 +317,15 @@ public extension Language {
                                 "从现在起，更新后不会再出现已删除或已更改订阅的提醒。少数旧提醒可能会在日期过去之前继续出现。",
                                 "今後は、削除または変更したサブスクのリマインダーがアップデート後に再び届くことはありません。以前のものは、日付が過ぎるまで届くことがあります。")),
         ]
+        case "1.4.3": [
+            Change(icon: "cup.and.saucer.fill",
+                   title: self("Buy Bonbil a coffee", "Traktir Bonbil kopi", "Bonbil에게 커피 한 잔", "请 Bonbil 喝杯咖啡", "Bonbilにコーヒーを"),
+                   detail: self("Only if you want to: the button is on the Support Bonbil page. Bonbil stays free.",
+                                "Kalau kamu mau saja, tombolnya ada di halaman Dukung Bonbil. Bonbil tetap gratis.",
+                                "원하실 때만요. 버튼은 ‘Bonbil 응원하기’ 페이지에 있어요. Bonbil은 계속 무료예요.",
+                                "完全自愿：按钮在“支持 Bonbil”页面。Bonbil 依然免费。",
+                                "お気持ちがあれば、「Bonbilを応援」ページのボタンからどうぞ。Bonbilはこれからも無料です。")),
+        ]
         default: []
         }
     }

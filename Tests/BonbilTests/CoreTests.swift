@@ -429,7 +429,7 @@ private func tempDir() -> URL {
         p.onboardingDone = true
         #expect(p.hasNews(in: "1.2.0") && !p.hasNews(in: "0.0.0"))
         p.seenVersion = "1.2.0"
-        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0") && p.hasNews(in: "1.4.0") && p.hasNews(in: "1.4.1") && p.hasNews(in: "1.4.2"))
+        #expect(!p.hasNews(in: "1.2.0") && p.hasNews(in: "1.3.0") && p.hasNews(in: "1.4.0") && p.hasNews(in: "1.4.1") && p.hasNews(in: "1.4.2") && p.hasNews(in: "1.4.3"))
     }
 
     /// Settings saved before updates existed must not turn them off.

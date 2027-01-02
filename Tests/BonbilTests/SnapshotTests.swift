@@ -231,7 +231,7 @@ struct SnapshotTests {
         }
         for language in Language.allCases {
             let p = prefs { $0.language = language; $0.mascotColor = language == .id ? .purple : .orange }
-            let view = NSHostingView(rootView: WhatsNewView(version: "1.4.2", close: {}).bonbilStyle(p.value))
+            let view = NSHostingView(rootView: WhatsNewView(version: "1.4.3", close: {}).bonbilStyle(p.value))
             view.frame = NSRect(origin: .zero, size: view.fittingSize)
             try await write(view, "news-\(language.rawValue)", dark: language == .ko, active: true)
         }

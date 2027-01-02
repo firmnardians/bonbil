@@ -12,7 +12,7 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.4.2</string>
+	<key>CFBundleShortVersionString</key><string>1.4.3</string>
 	<!-- Replaced by scripts/build-app.sh with a number made from the version above. -->
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>

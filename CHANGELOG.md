@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.3
+
+- Support Bonbil has a new button, Buy a coffee. It opens our Ko-fi page in your browser. Bonbil stays free
+- Bonbil has moved to a new home on GitHub, Molabi Lab. Updates keep working as before
+
 ## 1.4.2
 
 - Fixed: after an update, reminders set by the version before could still appear, even for subscriptions that were deleted or changed
